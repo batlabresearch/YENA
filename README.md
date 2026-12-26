@@ -1,10 +1,10 @@
 # Helper Market
 
-[![눈 내리는 크리스마스 마켓 앞에 놓인 공룡, 행성, 무지개 카드](share.jpg)](https://batlabresearch.github.io/play/)
+[![눈 내리는 크리스마스 마켓 앞에 놓인 공룡, 행성, 무지개 카드](share.jpg)](https://batlabresearch.github.io/YENA/)
 
 공룡, 행성, 무지개 놀이 앱을 한 주소에서 골라 들어가는 크리스마스 마켓입니다.
 
-**바로 열기: https://batlabresearch.github.io/play/**
+**바로 열기: https://batlabresearch.github.io/YENA/**
 
 - 카드를 옆으로 밀어 고르고, 가운데 카드를 누르면 앱이 열립니다. 앱 안의 트리 버튼을 누르면 마켓으로 돌아옵니다.
 - 아이디는 여기서 한 번만 만들면 세 앱이 함께 씁니다. 예전에 앱에서 만든 아이디는 이름이 같으면 하나로 묶이고, 별과 카드도 그대로 이어집니다.

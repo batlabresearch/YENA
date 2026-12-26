@@ -60,7 +60,7 @@ body.asking #cards{opacity:0;transform:translateY(8vh);visibility:hidden;transit
 .join footer button,#parent button{min-height:48px;padding:0 20px;border-radius:14px;background:#efdcb4;font:700 17px/1.2 var(--ko)}.join footer .ok,#parent .ok{background:var(--red);color:#fff}
 #parent{width:min(680px,calc(100vw - 28px));max-height:calc(100dvh - 24px);overflow-y:auto;border:0;border-radius:28px;background:var(--cream);color:var(--ink);padding:22px 28px 24px;font:17px/1.55 var(--ko)}#parent,#parent *{touch-action:pan-y}#parent::backdrop{background:rgba(10,14,46,.66)}
 #parent p{margin:10px 0 0;font-size:15.5px}.id{display:grid;grid-template-columns:60px 1fr auto;gap:0 12px;align-items:center;padding:10px 0;border-bottom:2px solid #ecd9b0}.id img{width:60px;height:60px;grid-row:span 2;border-radius:50%}.id b{font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:end}.id small{align-self:start;font-size:14.5px;grid-column:2}.id span{grid-row:1/3;grid-column:3;display:flex;gap:8px}.id .cut{color:#b3261e}.id.sure{grid-template-columns:60px 1fr}.id.sure span{grid-row:3;grid-column:1/-1;justify-content:flex-end;padding-top:8px}#parent .sure .cut{background:#b3261e;color:#fff}
-#parent footer{margin-top:16px}
+#parent .by{font-size:13px;line-height:1.5;opacity:.75}#parent footer{margin-top:16px}
 
 /* the app itself */
 #app{position:fixed;inset:0;z-index:20;overflow:hidden;background:var(--bg)}#app.in{animation:in .5s cubic-bezier(.5,0,.3,1)}@keyframes in{from{clip-path:circle(0 at var(--px) var(--py))}to{clip-path:circle(150vmax at var(--px) var(--py))}}
