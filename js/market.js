@@ -1,5 +1,6 @@
 // The Christmas market behind the cards: a street of stalls, the big tree, the old town, snow and fireworks.
 import { THREE, Pile, cut, starPoints, snowSlab, woodTexture, rnd, pick, raw } from './build.js';
+import { team } from './santa.js';
 import { bulbs, snow, fireworks, setSize, setClock } from './lights.js';
 import { stall, make } from './stalls.js';
 
@@ -84,26 +85,27 @@ export function market(cv) {
   const { soft, warm } = piles; snowman(soft, warm, -6.9, 5.4, .74, .4); warm.place(7, 0, 5.2, -.4, .85); [[0, 0, 1.1, 0xd8392c, 0xffd04a], [1.05, .2, .85, 0x2a8f57, 0xfff0d0]].forEach(([x, z, s, a, b]) => make.gift(warm, x, 0, z, s, a, b));
   for (const [x, z, s] of [[-10.2, -4.4, 1.15], [10.2, -4.4, 1.15], [-6.4, -14.5, .9], [6.4, -14.5, .9]]) { soft.place(x, 0, z, rnd(6), s); for (let i = 0; i < 5; i++) { const y = .7 + i * .62, w = 1.25 - i * .22; soft.cone(w, 1.15, [0x1d4a33, 0x235a3d][i % 2], [0, y, 0], { n: 11 }); soft.cone(w * .8, .5, SNOW, [0, y + .36, 0], { n: 11 }); } for (let i = 0; i < 12; i++) { const a = i * 2.4, t = i / 12; light.put(x + Math.cos(a) * 1.15 * (1 - t * .8) * s, (.5 + t * 3) * s, z + Math.sin(a) * 1.15 * (1 - t * .8) * s, many[i % 6], .55, .4); } }
   const map = woodTexture(); scene.add(piles.wood.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, map }), { cast: true, receive: true }), soft.mesh(new THREE.MeshLambertMaterial({ vertexColors: true }), { cast: true, receive: true }), warm.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, fog: true }), { cast: true }), light.points(), shine.points());
-  const Z = -62, works = fireworks(Z); scene.add(works.root); const flakes = snow(still ? 350 : 850); scene.add(flakes);
+  const Z = -62, works = fireworks(Z); scene.add(works.root); const flakes = snow(still ? 350 : 850); scene.add(flakes); const FLY = -4, santa = team(spot); scene.add(santa.group);
   r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
 
   let W = 1, H = 1, hz = .57, dpr = Math.min(devicePixelRatio || 1, 2), t = 0, last = 0, next = .4, on = true, side = 0, look = 0, slow = 0, frames = 0, half = false, odd = false; const base = new THREE.Color(0x8fa6ff);
   function resize() {
     W = innerWidth; H = innerHeight; const a = W / H, wide = Math.min(1, Math.max(0, (a - .62) / .8)); hz = .42 + .18 * wide; const half = Math.max(.385, .335 / a); cam.fov = 2 * Math.atan(half) * 180 / PI; cam.aspect = a; cam.position.set(0, 2.3, 20 + (1 - wide) * 5); flakes.material.uniforms.front.value = cam.position.z;
-    cam.setViewOffset(W, H, 0, (.5 - hz) * H, W, H); r.setPixelRatio(dpr); r.setSize(W, H, false); setSize(H * dpr / (2 * half)); r.shadowMap.needsUpdate = true;
+    cam.setViewOffset(W, H, 0, (.5 - hz) * H, W, H); r.setPixelRatio(dpr); r.setSize(W, H, false); setSize(H * dpr / (2 * half)); santa.size(W, H, 2 * half * a * (cam.position.z - FLY)); r.shadowMap.needsUpdate = true;
   }
   const V = new THREE.Vector3();
+  function spot(x, y, out) { V.set(x * 2 - 1, 1 - y * 2, .5).unproject(cam).sub(cam.position); return out.copy(cam.position).addScaledVector(V, (FLY - cam.position.z) / V.z); }
   /** A firework at this place of the screen. */
   function launch(sx, sy, k = 1) { cam.updateMatrixWorld(); V.set(sx / W * 2 - 1, 1 - sy / H * 2, .5).unproject(cam).sub(cam.position); const q = (Z - cam.position.z) / V.z; return V.z < 0 && works.launch(cam.position.x + V.x * q, Math.max(9, cam.position.y + V.y * q), k); }
-  function step(dt) {
+  function step(dt, real = dt) {
     t += dt; setClock(still ? t * .3 : t); look += (side - look) * Math.min(1, dt * 2.6); cam.position.x = look * 1.1 + (still ? 0 : Math.sin(t * .16) * .35); cam.rotation.y = -look * .018;
     star.rotation.y = Math.sin(t * .8) * .5; works.update(dt); const g = works.glow; if (!still) { hemi.intensity = 1.5 + Math.min(1.3, g.power * .75); hemi.color.copy(base).lerp(V2.setRGB(...norm(g.color)), Math.min(.45, g.power * .3)); } hot.set(g.color.r, g.color.g, g.color.b).multiplyScalar(still ? .3 : 1);
     if ((next -= dt) < 0) { next = still ? 5 : 1.1 + Math.random() * 1.5; const m = Math.min(W, H); if (works.busy < (still ? 1 : 3)) launch(W * (.08 + Math.random() * .84), H * hz * (.15 + Math.random() * .36), W < H ? .8 : 1.16); }
-    r.render(scene, cam);
+    cam.updateMatrixWorld(); santa.update(real); r.render(scene, cam);
   }
   const V2 = new THREE.Color(), norm = c => { const m = Math.max(c.r, c.g, c.b, .001); return [c.r / m, c.g / m, c.b / m]; };
   function loop(now) {
-    if (!on) return; requestAnimationFrame(loop); if (half && (odd = !odd)) return; const dt = last ? (now - last) / 1000 : .016; last = now; step(Math.min(.05, dt));
+    if (!on) return; requestAnimationFrame(loop); if (half && (odd = !odd)) return; const dt = last ? (now - last) / 1000 : .016; last = now; step(Math.min(.05, dt), Math.min(.5, dt));
     // a slower device gets a picture with fewer pixels, and a very slow one draws every other time, so that the cards still move smoothly
     if (++frames > 40 && dt < .5) { slow = slow * .96 + dt * .04; if (frames % 90 === 0 && slow > .026 && !half) { if (dpr > .8) { dpr = Math.max(.8, dpr * .8); resize(); } else half = true; frames = 0; slow = 0; } }
   }

@@ -34,7 +34,9 @@ function run(t) {
 }
 const move = () => { mark(); if (!turn) { last = performance.now(); turn = requestAnimationFrame(run); } };
 const step = n => { to = Math.round(to) + n; bell(n > 0 ? 1 : 0); move(); }, show = i => { const d = mod(i - Math.round(to) + 1, 3) - 1; if (d) step(d); };
-const size = () => { wide = cards[0].offsetWidth; draw(); if (frame) fit(); }; addEventListener('resize', size);
+/** All three names get smaller together when the widest does not fit, for example because the phone is set to large letters. */
+const names = () => { row.style.removeProperty('--fit'); const r = document.createRange(), k = Math.min(1, ...cards.map(c => { const b = c.querySelector('b'); r.selectNodeContents(b); return .9 * b.getBoundingClientRect().width / r.getBoundingClientRect().width; })); if (k < 1) row.style.setProperty('--fit', k.toFixed(3)); };
+const size = () => { wide = cards[0].offsetWidth; names(); draw(); if (frame) fit(); }; addEventListener('resize', size);
 $('#prev').onclick = () => { wake(); step(-1); }; $('#next').onclick = () => { wake(); step(1); }; dots.onclick = e => { const b = e.target.closest('button'); if (b) { wake(); show(+b.dataset.i); } };
 row.addEventListener('pointerdown', e => { if (drag || e.button) return; drag = { id: e.pointerId, x: e.clientX, from: at, moved: false, v: 0, px: e.clientX, pt: e.timeStamp }; });
 addEventListener('pointermove', e => {
@@ -45,7 +47,7 @@ addEventListener('pointermove', e => {
 let slid = 0;
 const lift = e => { if (e.pointerId !== drag?.id) return; const d = drag; drag = null; if (!d.moved) return; slid = performance.now(); const v = e.timeStamp - d.pt > 90 ? 0 : d.v, was = Math.round(d.from), n = Math.max(was - 1, Math.min(was + 1, Math.round(at + Math.max(-.5, Math.min(.5, v * .22))))); if (n !== was) bell(n > was ? 1 : 0); to = n; speed = v; move(); };
 addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
-row.addEventListener('click', e => { const c = e.target.closest('.card'); if (!c || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (performance.now() - slid < 80) return; wake(); const i = cards.indexOf(c); if (i === now()) open(order[i], c); else show(i); });
+row.addEventListener('click', e => { const c = e.target.closest('.card'); if (!c || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (performance.now() - slid < 80) return; wake(); const i = cards.indexOf(c), d = mod(i - Math.round(to) + 1, 3) - 1; open(order[i], c); if (d) { to = Math.round(to) + d; move(); } });      // one press opens any of the three; it is the middle one from then on
 addEventListener('keydown', e => { if (frame || document.body.classList.contains('asking') || $('#parent').open) return; if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
 const films = play => cards.forEach(c => { const v = c.querySelector('video'); if (play && !still) v.play().catch(() => { }); else v.pause(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !frame) films(true); });
@@ -87,7 +89,7 @@ addEventListener('message', e => { if (e.origin === location.origin && e.data ==
 /* ---------- who is playing: once for all three apps ---------- */
 /** A long name gets smaller letters, so that nothing of it is cut off. */
 const whole = () => document.querySelectorAll('#me b,.who b').forEach(b => { b.style.fontSize = ''; const k = b.clientWidth / b.scrollWidth; if (k < 1) b.style.fontSize = `${(parseFloat(getComputedStyle(b).fontSize) * k - .2).toFixed(1)}px`; });
-addEventListener('resize', whole); document.fonts?.addEventListener('loadingdone', whole);
+addEventListener('resize', whole); document.fonts?.addEventListener('loadingdone', () => { whole(); names(); });
 const badge = () => { const b = $('#me'); b.hidden = !me; if (me) b.innerHTML = `${face(me.pic)}<b>${esc(me.name)}</b>`; whole(); };
 $('#me').onclick = () => { wake(); bell(0); next = null; ask(); };
 const settle = k => { choose(k); badge(); if (!next && k.card) show(order.indexOf(k.card)); who.hidden = true; document.body.classList.remove('asking', 'new'); whole(); if (next) { const a = next; open(a, cards[order.indexOf(a)]); } };
