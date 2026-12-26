@@ -1,0 +1,13 @@
+/* The same in all Helper apps: the settings button with its ring, SKIP, and the way back to the market. */
+#gear{right:22px;width:56px;height:56px;padding:11px;background:rgba(255,241,214,.72);transform-origin:100% 100%;transition:transform .22s,background .22s}
+#gear.gauge{background:#ffc62e;transform:scale(1.5);transition:transform .13s,background .08s}
+#gear::before,.hold::before{content:'';position:absolute;inset:-11px;border-radius:50%;background:conic-gradient(#ffc62e var(--fill,0%),rgba(16,24,48,.6) 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));opacity:0;pointer-events:none}
+#gear.gauge::before,.hold.gauge::before{opacity:1}
+#hint{margin-bottom:28px}body:has(.shield) #gear{visibility:hidden}
+.skip{position:absolute;right:26px;bottom:26px;height:calc(var(--u)*1.12);border-radius:99px;padding:0 calc(var(--u)*.36) 0 calc(var(--u)*.48);display:flex;align-items:center;gap:calc(var(--u)*.14);font-size:calc(var(--u)*.52);line-height:1;letter-spacing:.04em;color:#fff1d6;background:#ff5b37;box-shadow:0 8px 0 #c93b1c;animation:beat 1.8s infinite}
+.skip svg{width:calc(var(--u)*.56);height:calc(var(--u)*.56);flex:none}
+.skip:active,.skip.down{animation:none;transform:translateY(6px);box-shadow:0 2px 0 #c93b1c}
+body[data-scene=home] .skip{bottom:calc(var(--u) + 46px)}@media(orientation:portrait){body[data-scene=home] .skip{bottom:calc(max(var(--u),12.4vw) + 46px)}}
+@media(prefers-reduced-motion:reduce){.skip{animation:none}}
+#market{left:auto;right:20px;top:18px;padding:calc(var(--u)*.1);display:none;z-index:7}body:has(#start:not([hidden])) #market{display:block}
+body[data-scene=home]:has(#start[hidden]) #market{display:block;top:var(--market);z-index:3}body:has(.shield) #market,body:has(dialog[open]) #market{visibility:hidden}
