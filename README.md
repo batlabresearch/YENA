@@ -1,6 +1,6 @@
 # Rabbit Market
 
-[![눈 내리는 크리스마스 마켓 앞에 놓인 공룡, 행성, 무지개 카드](share.jpg)](https://batlabresearch.github.io/YENA/)
+[![눈 내리는 밤, 큰 트리와 가게와 눈사람이 있는 크리스마스 마켓](share.jpg)](https://batlabresearch.github.io/YENA/)
 
 공룡, 행성, 무지개 놀이 앱을 한 주소에서 골라 들어가는 크리스마스 마켓입니다.
 

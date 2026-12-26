@@ -37,7 +37,6 @@ const TRAIL = 8, many = (n, f) => Array.from({ length: n | 0 }, (_, i) => f(i, n
 const ball = (n, k = 1) => many(n, i => { const y = 1 - 2 * (i + .5) / (n | 0), r = Math.sqrt(1 - y * y), a = i * 2.39996, s = rnd(.9, 1.04) * k; return [Math.cos(a) * r * s, y * s, Math.sin(a) * r * s]; });
 const shape = {
   ball, twin: n => [...ball(n * .62), ...ball(n * .38, .5)],
-  ring: n => [...ball(n * .4, .55), ...many(n * .6, (i, l) => { const a = i / l * 6.283; return [Math.cos(a) * 1.05, Math.sin(a) * .36 + Math.cos(a) * .3, Math.sin(a)]; })],
   star: n => many(n, i => { const k = i / n * 10, a = Math.floor(k), f = k - a, at = j => { const r = j % 2 ? .44 : 1.08, b = j * Math.PI / 5 + Math.PI / 2; return [Math.cos(b) * r, Math.sin(b) * r]; }, u = at(a), v = at(a + 1); return [u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f, rnd(-.04, .04)]; }),
   heart: n => many(n, i => { const a = i / n * 6.283; return [Math.sin(a) ** 3, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16 + .1, rnd(-.04, .04)]; }),
 };
@@ -46,11 +45,11 @@ function sparks(dirs) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('q', new THREE.Float32BufferAttribute(q, 3)); return g;
 }
 const PAIRS = [[0xffc02e, 0xff5a1c], [0xff3a66, 0xff9ab8], [0x3cc0ff, 0x4d62ff], [0x4bff93, 0xffec6b], [0xb95cff, 0xff6bd6], [0xffdf86, 0xffa21c], [0xff4a30, 0x55d4ff]];
-const KINDS = [['ball', 3, 1], ['twin', 3, 1], ['ring', 3.1, 1], ['willow', 4.6, 1.15], ['star', 2.9, .9], ['heart', 2.9, .9]];
+const KINDS = [['ball', 3, 1], ['twin', 3, 1], ['willow', 4.6, 1.15], ['star', 2.9, .9], ['heart', 2.9, .9]];
 
 /** Fireworks far behind the town. launch(x, y) sends one up; glow tells how bright the sky is and in which color. */
 export function fireworks(z) {
-  const root = new THREE.Group(), geo = { ball: sparks(shape.ball(230)), twin: sparks(shape.twin(260)), ring: sparks(shape.ring(200)), willow: sparks(shape.ball(170)), star: sparks(shape.star(150)), heart: sparks(shape.heart(150)) };
+  const root = new THREE.Group(), geo = { ball: sparks(shape.ball(230)), twin: sparks(shape.twin(260)), willow: sparks(shape.ball(170)), star: sparks(shape.star(150)), heart: sparks(shape.heart(150)) };
   const n = 26, streak = new THREE.BufferGeometry(); streak.setAttribute('position', new THREE.Float32BufferAttribute(new Array(n * 3).fill(0), 3)); streak.setAttribute('q', new THREE.Float32BufferAttribute(many(n, i => [i / n, rnd(), 0]).flat(), 3));
   const frag = 'varying vec4 c; void main(){ float r=length(gl_PointCoord-.5)*2.; if(r>1.) discard; gl_FragColor=vec4(c.rgb*c.a*(pow(1.-r,2.)*.9+smoothstep(.3,.08,r)*.42),1.); }';
   const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x2 = cv.getContext('2d'), gr = x2.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,.8)'); gr.addColorStop(.3, 'rgba(255,255,255,.28)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x2.fillStyle = gr; x2.fillRect(0, 0, 128, 128); const halo = new THREE.CanvasTexture(cv);
@@ -70,7 +69,7 @@ export function fireworks(z) {
     root, glow, get busy() { return pool.filter(f => f.t >= 0).length; },
     launch(x, y, small = 1) {
       const f = pool.find(q => q.t < 0); if (!f) return false; turn++;
-      const [kind, life, k] = KINDS[turn % 4 === 0 ? 4 + turn / 4 % 2 : Math.floor(Math.random() * 4)], fall = kind === 'willow', [a, b] = fall ? [0xffdf9a, 0xff9d3c] : PAIRS[Math.floor(Math.random() * PAIRS.length)];
+      const [kind, life, k] = KINDS[turn % 4 === 0 ? 3 + turn / 4 % 2 : Math.floor(Math.random() * 3)], fall = kind === 'willow', [a, b] = fall ? [0xffdf9a, 0xff9d3c] : PAIRS[Math.floor(Math.random() * PAIRS.length)];
       f.pts.geometry = geo[kind]; f.u.o.value.set(x, y, z); f.u.R.value = (8 + Math.random() * 3.4) * k * small; f.u.life.value = life; f.u.fall.value = fall ? .75 : .42; f.u.tail.value = fall ? .085 : .042;
       f.u.c1.value.setRGB(...raw(a)); f.u.c2.value.setRGB(...raw(b)); f.hot.setRGB(...raw(a)); f.up.from.value.set(x + (Math.random() - .5) * 5, -2, z); f.up.to.value.set(x, y, z); f.t = 0; f.tail.visible = true; f.sky.position.set(x, y, z - 1); f.sky.material.color.copy(f.hot); return true;
     },
