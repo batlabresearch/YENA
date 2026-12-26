@@ -108,7 +108,7 @@ function form(k, ok, back) {
     <h3>내 그림 고르기</h3>${Object.values(APPS).map(a => `<div class="faces">${Object.entries(a.pics).map(([p, t]) => `<button type="button" data-p="${p}" aria-label="${t}">${face(p)}</button>`).join('')}</div>`).join('')}
     <h3>나이</h3><div class="ages">${AGES.map((t, i) => `<button type="button" data-a="${i + 1}">${t}</button>`).join('')}</div>
     <p>${k ? '나이를 바꾸면 공룡, 행성, 무지개 앱의 놀이 단계가 모두 그 나이로 바뀝니다.' : '공룡, 행성, 무지개, 바다 앱을 이 아이디 하나로 씁니다. 공룡, 행성, 무지개 놀이는 나이에 맞게 시작하고, 각 앱의 부모 화면에서 따로 바꿀 수 있습니다.'}</p>
-    <h3>설명 언어</h3><div class="ages three">${TONGUES.filter(([l]) => GUIDES.includes(l)).map(([l, t]) => `<button type="button" data-say="${l}">${t}</button>`).join('')}</div><p>놀이 방법과 이야기를 들려주는 언어입니다. 하나만 고릅니다. 한국어를 처음 고르면 앱을 열 때 음성을 내려받으므로 인터넷이 필요합니다.</p>
+    <h3>설명 언어</h3><div class="ages three">${TONGUES.filter(([l]) => GUIDES.includes(l)).map(([l, t]) => `<button type="button" data-say="${l}">${t}</button>`).join('')}</div><p>놀이 방법과 이야기를 들려주는 언어입니다. 하나만 고릅니다. 한국어나 중국어를 처음 고르면 앱을 열 때 음성을 내려받으므로 인터넷이 필요합니다.</p>
     <h3>단어 읽기</h3><div class="ages three">${TONGUES.map(([l, t]) => `<button type="button" data-word="${l}">${t}</button>`).join('')}</div><p>공룡, 행성, 색, 바다 친구의 이름을 읽어 줄 언어입니다. 여러 개를 고르면 영어, 한국어, 중국어 순서로 읽습니다.</p>
     <p class="no" role="alert"></p><footer>${k || kids.length ? '<button type="button" class="stop">취소</button>' : ''}<button type="button" class="ok">${k ? '저장' : '시작하기'}</button></footer></div>`;
   const f = who.firstElementChild, name = f.querySelector('input'), no = f.querySelector('.no'); name.value = k?.name ?? '';

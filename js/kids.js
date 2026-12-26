@@ -59,8 +59,8 @@ export function change(k, name, pic, age) {
 }
 /* ---------- languages: read by js/lang.js of every app ---------- */
 const LANG = 'helper-lang', LANGS = ['en', 'ko', 'zh'];
-/** The languages the guide speaks so far; the same list as in js/lang.js of the apps. */
-export const GUIDES = ['en', 'ko'];
+/** The languages the guide speaks; the same list as in js/lang.js of the apps. */
+export const GUIDES = ['en', 'ko', 'zh'];
 /** {say: the one language of all sentences, words: the languages of the names} */
 export function langOf(k) { const o = k && read(LANG)?.[k.id], w = LANGS.filter(l => o?.words?.includes?.(l)); return { say: GUIDES.includes(o?.say) ? o.say : 'en', words: w.length ? w : [...LANGS] }; }
 export function setLang(k, v) { const o = { ...read(LANG) }; if (v) o[k.id] = { say: v.say, words: LANGS.filter(l => v.words.includes(l)) }; else delete o[k.id]; write(LANG, o); }
