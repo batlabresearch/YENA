@@ -10,7 +10,7 @@ const PLUS = '<svg viewBox="0 0 100 100"><path d="M50 12V88M12 50H88" stroke="#f
 
 /* ---------- the market behind ---------- */
 let scene = null;
-import('./market.js').then(m => { scene = m.market($('#gl')); $('#gl').classList.add('on'); if (frame) scene.rest(true); }).catch(e => console.warn('no 3D background', e));      // without 3D the painted sky stays, and the cards work all the same
+import('./market.js').then(async m => { scene = await m.market($('#gl')); $('#gl').classList.add('on'); if (frame) scene.rest(true); }).catch(e => console.warn('no 3D background', e));      // without 3D the painted sky stays, and the cards work all the same
 $('#flakes').innerHTML = Array.from({ length: 24 }, (_, i) => { const k = (i * .618) % 1, s = .6 + ((i * .37) % 1) * 1.7; return `<i style="--x:${(k * 104 - 2).toFixed(1)}%;--s:${s.toFixed(2)}vmin;--o:${(.45 + (i % 5) * .1).toFixed(2)};--t:${(17 - s * 3.4 + (i % 4)).toFixed(1)}s;--d:${(-i * 1.37).toFixed(1)}s;--a:${((i % 2 ? 1 : -1) * (2 + i % 4)).toFixed(1)}vw"></i>`; }).join('');
 $('#gl').addEventListener('pointerdown', e => { wake(); pop(); scene?.launch(e.clientX, e.clientY, 1); });
 
