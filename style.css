@@ -1,8 +1,8 @@
 @font-face{font-family:En;src:url(fonts/en.ttf);font-display:block}
 @font-face{font-family:UiName;src:url(fonts/names.woff);font-weight:400 700;font-display:swap}
 :root{--cream:#fff1d6;--edge:#d9c39a;--ink:#1d2b36;--sun:#ffc62e;--red:#ff5b37;--night:#131c4a;--u:clamp(60px,10.5vmin,92px);
---h:min(49vh,86vw,620px);--w:calc(var(--h)*.8);--base:calc(max(20px,2.6vh) + 40px);--ko:UiName,system-ui,'Noto Sans KR','Malgun Gothic',sans-serif}
-@supports(height:1dvh){:root{--h:min(49dvh,86vw,620px)}}
+--h:calc(min(49vh,86vw,620px)*.6);--w:calc(var(--h)*.8);--base:calc(max(20px,2.6vh) + 40px);--ko:UiName,system-ui,'Noto Sans KR','Malgun Gothic',sans-serif}
+@supports(height:1dvh){:root{--h:calc(min(49dvh,86vw,620px)*.6)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:linear-gradient(#0d1440,#2a3a86 46%,#b9c3ea 62%,#dfe5fa);color:var(--cream);font-family:En,system-ui,sans-serif}
@@ -69,6 +69,6 @@ body.asking #cards{opacity:0;transform:translateY(8vh);visibility:hidden;transit
 
 @media(max-width:600px){.faces{--k:5}.list.many{--w1:calc((100vw - 62px)/3)}#hint{right:114px;padding:9px 13px;font-size:16px}.join{padding:18px 16px 18px}.ages button{font-size:15px}.id{grid-template-columns:52px 1fr}.id img{width:52px;height:52px}.id span{grid-row:3;grid-column:1/-1;justify-content:flex-end;padding-top:6px}}
 /* upright and on phones the cards are smaller, so that the tree and the stalls can be seen */
-@media(max-aspect-ratio:1/1){:root{--h:min(37vh,68vw,560px)}}
-@media(max-height:520px){:root{--h:min(54vh,92.5vw);--u:50px}#me{top:8px}#who{gap:12px}.list{--w1:clamp(84px,30vh,130px)}.list.many{--w1:clamp(60px,19vh,90px)}#who h1{font-size:34px}.arrow{width:54px;height:54px;padding:15px}}
+@media(max-aspect-ratio:1/1){:root{--h:calc(min(37vh,68vw,560px)*.6)}}
+@media(max-height:520px){:root{--h:calc(min(54vh,92.5vw)*.6);--u:50px}#me{top:8px}#who{gap:12px}.list{--w1:clamp(84px,30vh,130px)}.list.many{--w1:clamp(60px,19vh,90px)}#who h1{font-size:34px}.arrow{width:54px;height:54px;padding:15px}}
 @media(prefers-reduced-motion:reduce){#flakes{display:none}.card.on .go svg,.first .plus span,#app.in{animation:none}}
