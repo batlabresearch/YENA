@@ -16,7 +16,7 @@
 
 | 앱 | 주소 | 저장소 |
 |---|---|---|
-| Dino Helper | https://batlabresearch.github.io/Dino/ | [Dino](https://github.com/batlabresearch/Dino) |
+| Dino Park | https://batlabresearch.github.io/Dino/ | [Dino](https://github.com/batlabresearch/Dino) |
 | Planet Helper | https://batlabresearch.github.io/planet-helper/ | [planet-helper](https://github.com/batlabresearch/planet-helper) |
 | Rainbow Helper | https://batlabresearch.github.io/rainbow/ | [rainbow](https://github.com/batlabresearch/rainbow) |
 

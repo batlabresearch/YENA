@@ -6,7 +6,7 @@ const drop = k => { try { localStorage.removeItem(k); } catch { /* nothing was s
 
 /** What each app saves: the list of its players, the things of one player (base + k), and the games that have a stage for every age. */
 export const APPS = {
-  dino: { name: 'Dino Helper', url: '../Dino/', color: '#17261c', list: 'dino-helper-players', base: 'dino-helper-v1', stages: ['stones', 'dig', 'eggs', 'dinner', 'maker', 'talk'], pics: { tyrannosaurus: '티라노사우루스', triceratops: '트리케라톱스', stegosaurus: '스테고사우루스', brachiosaurus: '브라키오사우루스', ankylosaurus: '안킬로사우루스', spinosaurus: '스피노사우루스', velociraptor: '벨로키랍토르', parasaurolophus: '파라사우롤로푸스', pachycephalosaurus: '파키케팔로사우루스' } },
+  dino: { name: 'Dino Park', url: '../Dino/', color: '#17261c', list: 'dino-helper-players', base: 'dino-helper-v1', stages: ['stones', 'dig', 'eggs', 'dinner', 'maker', 'talk'], pics: { tyrannosaurus: '티라노사우루스', triceratops: '트리케라톱스', stegosaurus: '스테고사우루스', brachiosaurus: '브라키오사우루스', ankylosaurus: '안킬로사우루스', spinosaurus: '스피노사우루스', velociraptor: '벨로키랍토르', parasaurolophus: '파라사우롤로푸스', pachycephalosaurus: '파키케팔로사우루스' } },
   planet: { name: 'Planet Helper', url: '../planet-helper/', color: '#0b1d29', list: 'planet-helper-players', base: 'planet-helper-v1', stages: ['launch', 'bath', 'post', 'workshop', 'talk'], pics: { mercury: '수성', venus: '금성', earth: '지구', mars: '화성', jupiter: '목성', saturn: '토성', uranus: '천왕성', neptune: '해왕성' } },
   rainbow: { name: 'Rainbow Helper', url: '../rainbow/', color: '#5fa8e6', list: 'rainbow-helper-players', base: 'rainbow-helper-v1', stages: null, pics: { red: '빨강', orange: '주황', yellow: '노랑', green: '초록', blue: '파랑', indigo: '남색', purple: '보라' } },
 };
