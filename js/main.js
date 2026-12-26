@@ -85,13 +85,16 @@ addEventListener('popstate', () => { if (!history.state?.app) shut(); else if (!
 addEventListener('message', e => { if (e.origin === location.origin && e.data === 'helper-market' && frame && e.source === frame.contentWindow) leave(); });
 
 /* ---------- who is playing: once for all three apps ---------- */
-const badge = () => { const b = $('#me'); b.hidden = !me; if (me) b.innerHTML = `${face(me.pic)}<b>${esc(me.name)}</b>`; };
+/** A long name gets smaller letters, so that nothing of it is cut off. */
+const whole = () => document.querySelectorAll('#me b,.who b').forEach(b => { b.style.fontSize = ''; const k = b.clientWidth / b.scrollWidth; if (k < 1) b.style.fontSize = `${(parseFloat(getComputedStyle(b).fontSize) * k - .2).toFixed(1)}px`; });
+addEventListener('resize', whole); document.fonts?.addEventListener('loadingdone', whole);
+const badge = () => { const b = $('#me'); b.hidden = !me; if (me) b.innerHTML = `${face(me.pic)}<b>${esc(me.name)}</b>`; whole(); };
 $('#me').onclick = () => { wake(); bell(0); next = null; ask(); };
-const settle = k => { choose(k); badge(); if (!next && k.card) show(order.indexOf(k.card)); who.hidden = true; document.body.classList.remove('asking', 'new'); if (next) { const a = next; open(a, cards[order.indexOf(a)]); } };
+const settle = k => { choose(k); badge(); if (!next && k.card) show(order.indexOf(k.card)); who.hidden = true; document.body.classList.remove('asking', 'new'); whole(); if (next) { const a = next; open(a, cards[order.indexOf(a)]); } };
 function ask() {
   const n = kids.length, all = n + (n < MOST); document.body.classList.add('asking'); document.body.classList.toggle('new', !n); who.hidden = false;
   who.innerHTML = `<h1>${n ? 'Who is playing?' : 'Hello!'}</h1><div class="list ${all > 4 ? 'many' : ''} ${n ? '' : 'first'}" style="--n:${all > 5 ? Math.ceil(all / 2) : all}">${kids.map((k, i) => `<button class="who ${k === me ? 'last' : ''}" data-i="${i}"><span>${face(k.pic)}</span><b>${esc(k.name)}</b></button>`).join('')}${n < MOST ? `<button class="who plus" lang="ko" aria-label="${n ? '새 아이디 만들기. 1.5초 동안 누르세요' : '아이디 만들기'}"><span class="hold">${PLUS}</span><b>${n ? '새 아이디' : '아이디 만들기'}</b>${n ? '<small>꾹 누르기</small>' : ''}</button>` : ''}</div>`;
-  who.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { wake(); bell(2); settle(kids[+b.dataset.i]); }; });
+  whole(); who.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { wake(); bell(2); settle(kids[+b.dataset.i]); }; });
   const plus = who.querySelector('.plus'); if (!plus) return; if (!n) { plus.onclick = () => { wake(); bell(2); form(null, settle, ask); }; return; }
   const ring = plus.querySelector('.hold'); holdButton(ring, () => form(null, settle, ask)); plus.onkeydown = e => { if (e.key === 'Enter') form(null, settle, ask); };
 }
@@ -99,7 +102,7 @@ function ask() {
 function form(k, ok, back) {
   let pic = k?.pic ?? '', age = k ? k.age : 1; document.body.classList.add('asking'); who.hidden = false;
   who.innerHTML = `<div class="join" lang="ko"><h2>${k ? '아이디 고치기' : '아이디 만들기'}</h2><input maxlength="10" placeholder="이름이나 별명 (10자까지)" aria-label="아이디" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
-    <h3>내 그림 고르기</h3><div class="faces">${Object.entries(PICS).map(([p, t]) => `<button type="button" data-p="${p}" aria-label="${t}">${face(p)}</button>`).join('')}</div>
+    <h3>내 그림 고르기</h3>${Object.values(APPS).map(a => `<div class="faces">${Object.entries(a.pics).map(([p, t]) => `<button type="button" data-p="${p}" aria-label="${t}">${face(p)}</button>`).join('')}</div>`).join('')}
     <h3>나이</h3><div class="ages">${AGES.map((t, i) => `<button type="button" data-a="${i + 1}">${t}</button>`).join('')}</div>
     <p>${k ? '나이를 바꾸면 공룡 앱과 행성 앱의 놀이 단계가 모두 그 나이로 바뀝니다.' : '공룡, 행성, 무지개 앱을 이 아이디 하나로 씁니다. 놀이는 나이에 맞게 시작하고, 각 앱의 부모 화면에서 따로 바꿀 수 있습니다.'}</p>
     <p class="no" role="alert"></p><footer>${k || kids.length ? '<button type="button" class="stop">취소</button>' : ''}<button type="button" class="ok">${k ? '저장' : '시작하기'}</button></footer></div>`;
