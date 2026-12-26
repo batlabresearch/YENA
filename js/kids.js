@@ -1,4 +1,4 @@
-// One ID for all three apps. Everything stays on this device: the apps and this page share the same address, so they can read the same storage.
+// One ID for all four apps. Everything stays on this device: the apps and this page share the same address, so they can read the same storage.
 const KEY = 'helper-kids';
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
@@ -9,6 +9,8 @@ export const APPS = {
   dino: { name: 'Dino Park', url: '../Dino/', color: '#17261c', list: 'dino-helper-players', base: 'dino-helper-v1', stages: ['stones', 'dig', 'eggs', 'dinner', 'maker', 'talk'], pics: { tyrannosaurus: '티라노사우루스', triceratops: '트리케라톱스', stegosaurus: '스테고사우루스', brachiosaurus: '브라키오사우루스', ankylosaurus: '안킬로사우루스', spinosaurus: '스피노사우루스', velociraptor: '벨로키랍토르', parasaurolophus: '파라사우롤로푸스', pachycephalosaurus: '파키케팔로사우루스' } },
   planet: { name: 'Planet Helper', url: '../planet-helper/', color: '#0b1d29', list: 'planet-helper-players', base: 'planet-helper-v1', stages: ['launch', 'bath', 'post', 'workshop', 'talk'], pics: { mercury: '수성', venus: '금성', earth: '지구', mars: '화성', jupiter: '목성', saturn: '토성', uranus: '천왕성', neptune: '해왕성' } },
   rainbow: { name: 'Rainbow World', url: '../rainbow/', color: '#5fa8e6', list: 'rainbow-helper-players', base: 'rainbow-helper-v1', stages: ['blocks', 'beads', 'hide', 'mix', 'train', 'song', 'stack', 'pop', 'talk'], pics: { red: '빨강', orange: '주황', yellow: '노랑', green: '초록', blue: '파랑', indigo: '남색', purple: '보라' } },
+  // no stages for every age in this one yet
+  ocean: { name: 'Ocean World', url: '../ocean/', color: '#1b87b0', list: 'ocean-helper-players', base: 'ocean-helper-v1', stages: null, pics: { clown: '흰동가리', tang: '남양쥐돔', parrot: '비늘돔', butterfly: '나비고기', seahorse: '해마', snail: '소라', lobster: '바닷가재', dolphin: '돌고래', turtle: '바다거북' } },
 };
 export const PICS = Object.assign({}, ...Object.values(APPS).map(a => a.pics)), MOST = 8;
 export const clean = t => t.replace(/\s+/g, ' ').trim();
@@ -55,13 +57,13 @@ export function change(k, name, pic, age) {
   if (age && age !== k.age) { k.age = age; for (const a in APPS) { const A = APPS[a], o = A.stages && k.app[a] !== undefined && read(A.base + k.app[a]); if (o) { o.stage = Object.fromEntries(A.stages.map(s => [s, age])); o.tries = {}; write(A.base + k.app[a], o); } } }
   for (const a in APPS) { const l = playersOf(a), p = l.list.find(q => q.k === k.app[a]); if (p) { p.name = k.name; p.face = pic; if (APPS[a].pics[pic]) p.pic = pic; write(APPS[a].list, l); } } keep();
 }
-/** Takes an ID away together with everything it has in the three apps. */
+/** Takes an ID away together with everything it has in the four apps. */
 export function remove(k) {
   for (const a in APPS) { if (k.app[a] === undefined) continue; const l = playersOf(a); l.list = l.list.filter(p => p.k !== k.app[a]); if (l.last === k.app[a]) l.last = l.list[0]?.k ?? ''; write(APPS[a].list, l); drop(APPS[a].base + k.app[a]); }
   kids.splice(kids.indexOf(k), 1); if (me === k) me = null; keep();
 }
 /** What this child has done so far, in a few words for the parent. */
 export function done(k) {
-  const o = a => k.app[a] === undefined ? null : read(APPS[a].base + k.app[a]), d = o('dino'), p = o('planet'), r = o('rainbow');
-  return [d && `공룡 별 ${d.stars ?? 0}개`, p && `행성 별 ${p.stars ?? 0}개`, r && `무지개 ${r.visits ?? 0}일`].filter(Boolean).join(', ') || '아직 놀이 기록이 없습니다';
+  const o = a => k.app[a] === undefined ? null : read(APPS[a].base + k.app[a]), d = o('dino'), p = o('planet'), r = o('rainbow'), s = o('ocean');
+  return [d && `공룡 별 ${d.stars ?? 0}개`, p && `행성 별 ${p.stars ?? 0}개`, r && `무지개 ${r.visits ?? 0}일`, s && `바다 친구 ${s.pets?.length ?? 0}마리`].filter(Boolean).join(', ') || '아직 놀이 기록이 없습니다';
 }
