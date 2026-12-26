@@ -57,10 +57,17 @@ export function change(k, name, pic, age) {
   if (age && age !== k.age) { k.age = age; for (const a in APPS) { const A = APPS[a], o = A.stages && k.app[a] !== undefined && read(A.base + k.app[a]); if (o) { o.stage = Object.fromEntries(A.stages.map(s => [s, age])); o.tries = {}; write(A.base + k.app[a], o); } } }
   for (const a in APPS) { const l = playersOf(a), p = l.list.find(q => q.k === k.app[a]); if (p) { p.name = k.name; p.face = pic; if (APPS[a].pics[pic]) p.pic = pic; write(APPS[a].list, l); } } keep();
 }
+/* ---------- languages: read by js/lang.js of every app ---------- */
+const LANG = 'helper-lang', LANGS = ['en', 'ko', 'zh'];
+/** The languages the guide speaks so far; the same list as in js/lang.js of the apps. */
+export const GUIDES = ['en', 'ko'];
+/** {say: the one language of all sentences, words: the languages of the names} */
+export function langOf(k) { const o = k && read(LANG)?.[k.id], w = LANGS.filter(l => o?.words?.includes?.(l)); return { say: GUIDES.includes(o?.say) ? o.say : 'en', words: w.length ? w : [...LANGS] }; }
+export function setLang(k, v) { const o = { ...read(LANG) }; if (v) o[k.id] = { say: v.say, words: LANGS.filter(l => v.words.includes(l)) }; else delete o[k.id]; write(LANG, o); }
 /** Takes an ID away together with everything it has in the four apps. */
 export function remove(k) {
   for (const a in APPS) { if (k.app[a] === undefined) continue; const l = playersOf(a); l.list = l.list.filter(p => p.k !== k.app[a]); if (l.last === k.app[a]) l.last = l.list[0]?.k ?? ''; write(APPS[a].list, l); drop(APPS[a].base + k.app[a]); }
-  kids.splice(kids.indexOf(k), 1); if (me === k) me = null; keep();
+  setLang(k, null); kids.splice(kids.indexOf(k), 1); if (me === k) me = null; keep();
 }
 /** What this child has done so far, in a few words for the parent. */
 export function done(k) {

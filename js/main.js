@@ -1,5 +1,5 @@
 // The market page: choose a child once, choose a card, play.
-import { APPS, PICS, MOST, kids, me, load, choose, taken, apart, join, add, change, remove, enter, done, clean } from './kids.js';
+import { APPS, PICS, MOST, kids, me, load, choose, taken, apart, join, add, change, remove, enter, done, clean, langOf, setLang, GUIDES } from './kids.js';
 import { holdButton } from './hold.js';
 import { bell, pop, wake } from './sfx.js';
 
@@ -100,20 +100,23 @@ function ask() {
   const plus = who.querySelector('.plus'); if (!plus) return; if (!n) { plus.onclick = () => { wake(); bell(2); form(null, settle, ask); }; return; }
   const ring = plus.querySelector('.hold'); holdButton(ring, () => form(null, settle, ask)); plus.onkeydown = e => { if (e.key === 'Enter') form(null, settle, ask); };
 }
+const TONGUES = [['en', '영어'], ['ko', '한국어'], ['zh', '중국어']];
 /** k: the ID to change, or null for a new one. */
 function form(k, ok, back) {
-  let pic = k?.pic ?? '', age = k ? k.age : 1; document.body.classList.add('asking'); who.hidden = false;
+  let pic = k?.pic ?? '', age = k ? k.age : 1; const lang = langOf(k); document.body.classList.add('asking'); who.hidden = false;
   who.innerHTML = `<div class="join" lang="ko"><h2>${k ? '아이디 고치기' : '아이디 만들기'}</h2><input maxlength="10" placeholder="이름이나 별명 (10자까지)" aria-label="아이디" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
     <h3>내 그림 고르기</h3>${Object.values(APPS).map(a => `<div class="faces">${Object.entries(a.pics).map(([p, t]) => `<button type="button" data-p="${p}" aria-label="${t}">${face(p)}</button>`).join('')}</div>`).join('')}
     <h3>나이</h3><div class="ages">${AGES.map((t, i) => `<button type="button" data-a="${i + 1}">${t}</button>`).join('')}</div>
     <p>${k ? '나이를 바꾸면 공룡, 행성, 무지개 앱의 놀이 단계가 모두 그 나이로 바뀝니다.' : '공룡, 행성, 무지개, 바다 앱을 이 아이디 하나로 씁니다. 공룡, 행성, 무지개 놀이는 나이에 맞게 시작하고, 각 앱의 부모 화면에서 따로 바꿀 수 있습니다.'}</p>
+    <h3>설명 언어</h3><div class="ages three">${TONGUES.filter(([l]) => GUIDES.includes(l)).map(([l, t]) => `<button type="button" data-say="${l}">${t}</button>`).join('')}</div><p>놀이 방법과 이야기를 들려주는 언어입니다. 하나만 고릅니다. 한국어를 처음 고르면 앱을 열 때 음성을 내려받으므로 인터넷이 필요합니다.</p>
+    <h3>단어 읽기</h3><div class="ages three">${TONGUES.map(([l, t]) => `<button type="button" data-word="${l}">${t}</button>`).join('')}</div><p>공룡, 행성, 색, 바다 친구의 이름을 읽어 줄 언어입니다. 여러 개를 고르면 영어, 한국어, 중국어 순서로 읽습니다.</p>
     <p class="no" role="alert"></p><footer>${k || kids.length ? '<button type="button" class="stop">취소</button>' : ''}<button type="button" class="ok">${k ? '저장' : '시작하기'}</button></footer></div>`;
   const f = who.firstElementChild, name = f.querySelector('input'), no = f.querySelector('.no'); name.value = k?.name ?? '';
-  const mark = () => { f.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === pic)); f.querySelectorAll('[data-a]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.a === age)); }, stop = t => { no.textContent = t; no.scrollIntoView({ block: 'nearest' }); };
+  const mark = () => { f.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === pic)); f.querySelectorAll('[data-a]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.a === age)); f.querySelectorAll('[data-say]').forEach(b => b.setAttribute('aria-pressed', b.dataset.say === lang.say)); f.querySelectorAll('[data-word]').forEach(b => b.setAttribute('aria-pressed', lang.words.includes(b.dataset.word))); }, stop = t => { no.textContent = t; no.scrollIntoView({ block: 'nearest' }); };
   f.onclick = e => {
     const b = e.target.closest('button'); if (!b) return; wake(); no.textContent = '';
-    if (b.dataset.p) { pic = b.dataset.p; bell(1); mark(); } else if (b.dataset.a) { age = +b.dataset.a; bell(1); mark(); } else if (b.className === 'stop') back();
-    else { const n = clean(name.value); if (!n) { stop('이름을 써 주세요.'); return name.focus(); } const q = taken(n, k); if (q && !(k && apart(k, q))) { stop('이미 있는 이름입니다. 다른 이름을 써 주세요.'); return name.focus(); } if (!pic) return stop('그림을 하나 골라 주세요.'); bell(3); if (k) { if (q) join(k, q); change(k, n, pic, age); ok(k); } else ok(add(n, pic, age)); }
+    if (b.dataset.p) { pic = b.dataset.p; bell(1); mark(); } else if (b.dataset.a) { age = +b.dataset.a; bell(1); mark(); } else if (b.dataset.say) { lang.say = b.dataset.say; bell(1); mark(); } else if (b.dataset.word) { const w = b.dataset.word, l = lang.words.includes(w) ? lang.words.filter(q => q !== w) : [...lang.words, w]; if (!l.length) return stop('단어를 읽어 줄 언어를 적어도 하나 골라 주세요.'); lang.words = l; bell(1); mark(); } else if (b.className === 'stop') back();
+    else { const n = clean(name.value); if (!n) { stop('이름을 써 주세요.'); return name.focus(); } const q = taken(n, k); if (q && !(k && apart(k, q))) { stop('이미 있는 이름입니다. 다른 이름을 써 주세요.'); return name.focus(); } if (!pic) return stop('그림을 하나 골라 주세요.'); bell(3); if (k) { if (q) join(k, q); change(k, n, pic, age); setLang(k, lang); ok(k); } else { const q = add(n, pic, age); setLang(q, lang); ok(q); } }
   };
   name.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) name.blur(); }; name.oninput = () => { no.textContent = ''; }; mark();
 }
@@ -122,7 +125,7 @@ function form(k, ok, back) {
 const dlg = $('#parent'); let sure = null;
 function parent() {
   dlg.innerHTML = `<h2>아이디 관리</h2>${kids.map((k, i) => `<div class="id ${sure === k ? 'sure' : ''}">${face(k.pic)}<b>${esc(k.name)}</b><small>${sure === k ? '네 앱에 저장된 별, 카드, 만든 것, 수족관 친구까지 모두 지워지고 되돌릴 수 없습니다.' : done(k)}</small><span>${sure === k ? `<button type="button" data-no>취소</button><button type="button" class="cut" data-yes="${i}">모두 지우기</button>` : `<button type="button" data-edit="${i}">고치기</button><button type="button" class="cut" data-cut="${i}">지우기</button>`}</span></div>`).join('')}
-    <p>아이디 하나로 네 앱을 모두 씁니다. 기록은 이 기기에만 저장되고 다른 기기로 옮겨지지 않습니다. 브라우저의 사이트 데이터를 지우면 함께 사라집니다.</p>${kids.some(k => kids.some(q => apart(k, q))) ? '<p><strong>앱마다 다른 이름으로 만들었던 아이디는 이름을 같게 고치면 하나로 합쳐집니다.</strong></p>' : ''}<p>하루 사용 시간, 놀이 단계, 소리는 각 앱의 톱니바퀴에서 정합니다. Ocean World에는 아직 이 설정이 없습니다.</p><p class="by">사용한 자료: 행성과 별 사진은 Solar System Scope (CC BY 4.0), 크기를 줄이고 얼굴을 그려 사용. 글꼴은 Quicksand, Noto Sans KR (OFL). 3D는 three.js (MIT).</p>
+    <p>아이디 하나로 네 앱을 모두 씁니다. 기록은 이 기기에만 저장되고 다른 기기로 옮겨지지 않습니다. 브라우저의 사이트 데이터를 지우면 함께 사라집니다.</p>${kids.some(k => kids.some(q => apart(k, q))) ? '<p><strong>앱마다 다른 이름으로 만들었던 아이디는 이름을 같게 고치면 하나로 합쳐집니다.</strong></p>' : ''}<p>설명 언어와 단어 읽기 언어는 ‘고치기’에서 아이디마다 정하고, 네 앱에 모두 적용됩니다. 하루 사용 시간, 놀이 단계, 소리는 각 앱의 톱니바퀴에서 정합니다. Ocean World에는 아직 그 설정이 없습니다.</p><p class="by">사용한 자료: 행성과 별 사진은 Solar System Scope (CC BY 4.0), 크기를 줄이고 얼굴을 그려 사용. 글꼴은 Quicksand, Noto Sans KR (OFL). 3D는 three.js (MIT).</p>
     <footer>${kids.length < MOST ? '<button type="button" data-new>새 아이디 만들기</button>' : ''}<button type="button" class="ok" data-close>닫기</button></footer>`;
   if (!dlg.open) dlg.showModal();
 }
