@@ -18,7 +18,7 @@
 |---|---|---|
 | Dino Park | https://batlabresearch.github.io/Dino/ | [Dino](https://github.com/batlabresearch/Dino) |
 | Planet Helper | https://batlabresearch.github.io/planet-helper/ | [planet-helper](https://github.com/batlabresearch/planet-helper) |
-| Rainbow Helper | https://batlabresearch.github.io/rainbow/ | [rainbow](https://github.com/batlabresearch/rainbow) |
+| Rainbow World | https://batlabresearch.github.io/rainbow/ | [rainbow](https://github.com/batlabresearch/rainbow) |
 
 ## 태블릿에 설치하기
 

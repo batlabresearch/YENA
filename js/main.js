@@ -106,7 +106,7 @@ function form(k, ok, back) {
   who.innerHTML = `<div class="join" lang="ko"><h2>${k ? '아이디 고치기' : '아이디 만들기'}</h2><input maxlength="10" placeholder="이름이나 별명 (10자까지)" aria-label="아이디" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
     <h3>내 그림 고르기</h3>${Object.values(APPS).map(a => `<div class="faces">${Object.entries(a.pics).map(([p, t]) => `<button type="button" data-p="${p}" aria-label="${t}">${face(p)}</button>`).join('')}</div>`).join('')}
     <h3>나이</h3><div class="ages">${AGES.map((t, i) => `<button type="button" data-a="${i + 1}">${t}</button>`).join('')}</div>
-    <p>${k ? '나이를 바꾸면 공룡 앱과 행성 앱의 놀이 단계가 모두 그 나이로 바뀝니다.' : '공룡, 행성, 무지개 앱을 이 아이디 하나로 씁니다. 놀이는 나이에 맞게 시작하고, 각 앱의 부모 화면에서 따로 바꿀 수 있습니다.'}</p>
+    <p>${k ? '나이를 바꾸면 공룡, 행성, 무지개 앱의 놀이 단계가 모두 그 나이로 바뀝니다.' : '공룡, 행성, 무지개 앱을 이 아이디 하나로 씁니다. 놀이는 나이에 맞게 시작하고, 각 앱의 부모 화면에서 따로 바꿀 수 있습니다.'}</p>
     <p class="no" role="alert"></p><footer>${k || kids.length ? '<button type="button" class="stop">취소</button>' : ''}<button type="button" class="ok">${k ? '저장' : '시작하기'}</button></footer></div>`;
   const f = who.firstElementChild, name = f.querySelector('input'), no = f.querySelector('.no'); name.value = k?.name ?? '';
   const mark = () => { f.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === pic)); f.querySelectorAll('[data-a]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.a === age)); }, stop = t => { no.textContent = t; no.scrollIntoView({ block: 'nearest' }); };
