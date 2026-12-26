@@ -68,5 +68,7 @@ body.asking #cards{opacity:0;transform:translateY(8vh);visibility:hidden;transit
 #app p{position:absolute;inset:0;margin:0;display:grid;place-content:center;justify-items:center;gap:22px;font:700 20px/1.6 var(--ko);text-align:center;padding:24px}#app p button{width:92px;height:92px;padding:27px;border-radius:50%;background:var(--cream);box-shadow:0 8px 0 var(--edge)}#app p button svg{display:block;transform:scaleX(-1)}#app p i{width:54px;height:54px;border-radius:50%;border:7px solid rgba(255,241,214,.3);border-top-color:var(--sun);animation:spin 1s linear infinite}@keyframes spin{to{rotate:1turn}}
 
 @media(max-width:600px){.faces{--k:5}.list.many{--w1:calc((100vw - 62px)/3)}#hint{right:114px;padding:9px 13px;font-size:16px}.join{padding:18px 16px 18px}.ages button{font-size:15px}.id{grid-template-columns:52px 1fr}.id img{width:52px;height:52px}.id span{grid-row:3;grid-column:1/-1;justify-content:flex-end;padding-top:6px}}
-@media(max-height:520px){:root{--h:min(66vh,92.5vw);--u:50px}#me{top:8px}#who{gap:12px}.list{--w1:clamp(84px,30vh,130px)}.list.many{--w1:clamp(60px,19vh,90px)}#who h1{font-size:34px}.arrow{width:54px;height:54px;padding:15px}}
+/* upright and on phones the cards are smaller, so that the tree and the stalls can be seen */
+@media(max-aspect-ratio:1/1){:root{--h:min(37vh,68vw,560px)}}
+@media(max-height:520px){:root{--h:min(54vh,92.5vw);--u:50px}#me{top:8px}#who{gap:12px}.list{--w1:clamp(84px,30vh,130px)}.list.many{--w1:clamp(60px,19vh,90px)}#who h1{font-size:34px}.arrow{width:54px;height:54px;padding:15px}}
 @media(prefers-reduced-motion:reduce){#flakes{display:none}.card.on .go svg,.first .plus span,#app.in{animation:none}}
