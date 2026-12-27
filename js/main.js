@@ -14,15 +14,15 @@ import('./market.js').then(async m => { scene = await m.market($('#gl')); $('#gl
 $('#flakes').innerHTML = Array.from({ length: 24 }, (_, i) => { const k = (i * .618) % 1, s = .6 + ((i * .37) % 1) * 1.7; return `<i style="--x:${(k * 104 - 2).toFixed(1)}%;--s:${s.toFixed(2)}vmin;--o:${(.45 + (i % 5) * .1).toFixed(2)};--t:${(17 - s * 3.4 + (i % 4)).toFixed(1)}s;--d:${(-i * 1.37).toFixed(1)}s;--a:${((i % 2 ? 1 : -1) * (2 + i % 4)).toFixed(1)}vw"></i>`; }).join('');
 $('#gl').addEventListener('pointerdown', e => { wake(); pop(); scene?.launch(e.clientX, e.clientY, 1); });
 
-/* ---------- the cards: all of them side by side where there is room (flat), otherwise an endless row that shows three ---------- */
-const N = cards.length; let at = 1, to = 1, speed = 0, turn = 0, last = 0, drag = null, wide = 0, flat = false;
+/* ---------- the cards: all four can always be seen: side by side on a wide screen, two by two on an upright one ---------- */
+const N = cards.length; let at = 1, to = 1, speed = 0, turn = 0, last = 0, drag = null, wide = 0, high = 0, grid = false;
 const mod = (n, m) => ((n % m) + m) % m, now = () => mod(Math.round(to), N), near = d => mod(d + 1, N) - 1, dots = $('#dots');
 dots.innerHTML = order.map((a, i) => `<button data-i="${i}" aria-label="${APPS[a].name}"></button>`).join('');
 cards.forEach(c => { c.querySelector('.go').innerHTML = PLAY; }); $('#prev').innerHTML = $('#next').innerHTML = NEXT;
 function draw() {
   cards.forEach((c, i) => {
-    const d = mod(i - at + N / 2, N) - N / 2, a = Math.abs(d), x = flat ? i - (N - 1) / 2 : d, o = flat ? 1 : Math.max(0, Math.min(1, (1.5 - a) / .32)); c.style.transform = `translate3d(${(x * .97 * wide).toFixed(1)}px,${(Math.min(a, 1.5) * wide * .03).toFixed(1)}px,${(-Math.min(a, 1.5) * 60).toFixed(0)}px) rotateY(${(-Math.max(-1.5, Math.min(1.5, flat ? x * .6 : d)) * 13).toFixed(2)}deg) scale(${(1 - Math.min(a, 1) * .16).toFixed(4)})`;
-    c.style.opacity = o.toFixed(3); c.style.visibility = o ? '' : 'hidden'; c.style.zIndex = a < .5 ? 3 : 2;
+    const d = mod(i - at + N / 2, N) - N / 2, a = Math.abs(d), x = grid ? i % 2 - .5 : i - (N - 1) / 2, y = grid ? (Math.floor(i / 2) - .5) * .97 * high : 0; c.style.transform = `translate3d(${(x * .97 * wide).toFixed(1)}px,${(y + Math.min(a, 1.5) * wide * .03).toFixed(1)}px,${(-Math.min(a, 1.5) * 60).toFixed(0)}px) rotateY(${(-Math.max(-1.5, Math.min(1.5, x * .6)) * 13).toFixed(2)}deg) scale(${(1 - Math.min(a, 1) * .16).toFixed(4)})`;
+    c.style.zIndex = a < .5 ? 3 : 2;
   });
   scene?.turn(Math.sin((at - 1) * Math.PI * 2 / N) * .9);
 }
@@ -36,13 +36,13 @@ const move = () => { mark(); if (!turn) { last = performance.now(); turn = reque
 const step = n => { to = Math.round(to) + n; bell(n > 0 ? 1 : 0); move(); }, show = i => { const d = near(i - Math.round(to)); if (d) step(d); };
 /** All the names get smaller together when the widest does not fit, for example because the phone is set to large letters. */
 const names = () => { row.style.removeProperty('--fit'); const r = document.createRange(), k = Math.min(1, ...cards.map(c => { const b = c.querySelector('b'); r.selectNodeContents(b); return .9 * b.getBoundingClientRect().width / r.getBoundingClientRect().width; })); if (k < 1) row.style.setProperty('--fit', k.toFixed(3)); };
-const size = () => { wide = cards[0].offsetWidth; flat = innerWidth >= wide * (.97 * (N - 1) + 1) + (innerWidth > innerHeight ? 200 : 32); $('#cards').classList.toggle('flat', flat); names(); draw(); if (frame) fit(); }; addEventListener('resize', size);
+const size = () => { wide = cards[0].offsetWidth; high = cards[0].offsetHeight; grid = innerWidth <= innerHeight && innerWidth < wide * (.97 * (N - 1) + 1) + 32; $('#cards').classList.toggle('flat', !grid); $('#cards').classList.toggle('grid', grid); names(); draw(); if (frame) fit(); }; addEventListener('resize', size);
 $('#prev').onclick = () => { wake(); step(-1); }; $('#next').onclick = () => { wake(); step(1); }; dots.onclick = e => { const b = e.target.closest('button'); if (b) { wake(); show(+b.dataset.i); } };
 row.addEventListener('pointerdown', e => { if (drag || e.button) return; drag = { id: e.pointerId, x: e.clientX, from: at, moved: false, v: 0, px: e.clientX, pt: e.timeStamp }; });
 addEventListener('pointermove', e => {
   if (e.pointerId !== drag?.id) return; const dx = e.clientX - drag.x;
   if (!drag.moved && Math.abs(dx) > 9) { drag.moved = true; drag.x = e.clientX; drag.from = at; speed = 0; try { row.setPointerCapture(e.pointerId); } catch { /* the finger is already up */ } return; }
-  if (drag.moved) { const s = flat ? -1 : 1; at = drag.from - s * dx / (wide * .97); const dt = Math.max(1, e.timeStamp - drag.pt); drag.v = drag.v * .6 - s * (e.clientX - drag.px) / dt / wide * .4 * 1000; drag.px = e.clientX; drag.pt = e.timeStamp; draw(); }
+  if (drag.moved) { at = drag.from + dx / (wide * .97); const dt = Math.max(1, e.timeStamp - drag.pt); drag.v = drag.v * .6 + (e.clientX - drag.px) / dt / wide * .4 * 1000; drag.px = e.clientX; drag.pt = e.timeStamp; draw(); }
 });
 let slid = 0;
 const lift = e => { if (e.pointerId !== drag?.id) return; const d = drag; drag = null; if (!d.moved) return; slid = performance.now(); const v = e.timeStamp - d.pt > 90 ? 0 : d.v, was = Math.round(d.from), n = Math.max(was - 1, Math.min(was + 1, Math.round(at + Math.max(-.5, Math.min(.5, v * .22))))); if (n !== was) bell(n > was ? 1 : 0); to = n; speed = v; move(); };
@@ -53,7 +53,8 @@ const films = play => cards.forEach(c => { const v = c.querySelector('video'); i
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !frame) films(true); });
 
 /* ---------- playing: the app fills the page, the address stays the same ---------- */
-let frame = null, next = null;
+let frame = null, next = null, stale = false;
+const fresh = () => { if (stale && !frame && !$('#parent').open && !document.querySelector('.join')) location.reload(); };
 /** On a phone lying on its side the apps get the layout of a tablet, made smaller. */
 function fit() { const w = innerWidth, h = innerHeight, k = h < 520 && w > h ? h / 600 : 1; Object.assign(frame.style, k < 1 ? { width: `${w / k}px`, height: '600px', transform: `scale(${k})` } : { width: '', height: '', transform: '' }); }
 /** An app that was kept on this device before the market existed still has a login of its own. The new one is fetched first, as soon as this page opens. */
@@ -81,7 +82,7 @@ function open(a, from) {
 }
 const leave = () => { if (history.state?.app) history.back(); else shut(); };
 function shut() {
-  if (!frame) return; frame = null; box.replaceChildren(); box.className = 'out'; scene?.rest(false); load(); badge(); films(true); size(); setTimeout(() => { if (!frame) box.hidden = true; }, still ? 0 : 300); if (!me) ask();
+  if (!frame) return; frame = null; box.replaceChildren(); box.className = 'out'; scene?.rest(false); load(); badge(); films(true); size(); setTimeout(() => { if (!frame) box.hidden = true; }, still ? 0 : 300); if (!me) ask(); fresh();
 }
 addEventListener('popstate', () => { if (!history.state?.app) shut(); else if (!frame) history.replaceState(null, '', location.pathname); });
 addEventListener('message', e => { if (e.origin === location.origin && e.data === 'helper-market' && frame && e.source === frame.contentWindow) leave(); });
@@ -143,4 +144,7 @@ for (const t of ['contextmenu', 'gesturestart', 'dragstart']) document.addEventL
 /* ---------- start ---------- */
 load(); const wish = [location.hash.slice(1), kids.some(k => k.app.ocean !== undefined) ? '' : 'ocean', me?.card].map(a => order.indexOf(a)).find(i => i >= 0) ?? 1; at = to = wish; if (location.hash || history.state) history.replaceState(null, '', location.pathname);      // the card of the address, the newest app until somebody has opened it once, or the app this child played last
 badge(); mark(); size(); films(true); if (!me) ask();
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { });
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  const w = navigator.serviceWorker; if (w.controller) w.addEventListener('controllerchange', () => { stale = true; fresh(); });      // a newer market has been kept: show it now, not only the next time
+  w.register('sw.js').then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => { }); })).catch(() => { });
+}
