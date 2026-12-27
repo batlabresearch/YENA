@@ -1,9 +1,11 @@
 // Santa in a sleigh pulled by Rudolph. Every 30 seconds they fly across the sky, once to the right and once to the left.
 import { THREE, Pile, Kit, cut, surf, strip, kept, dim, grains, lamplit, detail, rnd, pick } from './build.js';
 import { make, sprig } from './goods.js';
+import { banner, BANNER } from './sign.js';
+import { clock } from './lights.js';
 
 const PI = Math.PI, RED = 0xd42a1e, DEEP = 0x7a0f14, LACQUER = 0xa81420, WHITE = 0xffffff, WOOL = 0xfffaf0, GOLD = 0xf6b73c, SKIN = 0xf7c6a0, ROSY = 0xf0826a, FUR = 0xa8683a, BACK = 0x7a4524, CREAM = 0xf0d5ae, HORN = 0xd9b98a, DARK = 0x2a1a14, LEATHER = 0x8e2418, MITT = 0x1f7a48;
-const EVERY = 30, FIRST = 4, LONG = 9, MID = 1.6, SPAN = 6.8;      // seconds, and the middle and length of the whole team in its own units
+const EVERY = 30, FIRST = 4, LONG = 10.5, MID = 1.6, SPAN = 6.8;      // seconds, and the middle and length of the whole team in its own units
 const SIDE = [[-1.55, .55], [-1.95, 1.55], [-1.75, 2.02], [-1.4, 1.75], [-1.1, 1.12], [-.2, .98], [.45, 1.2], [.8, 1.72], [1.15, 1.62], [1.12, 1], [.75, .45], [-.3, .3], [-1.1, .32]];
 
 /* ---------- soft shapes ---------- */
@@ -177,22 +179,26 @@ export function* team(place) {      // a pause after every part, so that the pag
   part(deer, [0, 0, 0], body); yield; const mask = part(deer, [4.04, 2.32, 0], head), nose = halo(0xff3a22, 1.5, [1.0, .08, .12], map); mask.rotation.y = -.42; mask.add(nose); nose.material.depthTest = false; nose.material.opacity = .72;
   yield; const legs = [[3.5, .24, 0, 1], [3.46, -.24, .5, 1], [2.36, .25, 2.5, 0], [2.32, -.25, 3, 0]].map(([x, z, phase, front]) => { const g = part(deer, [x, 1.12, z], thigh, front), low = part(g, [.035, -.5, 0], shin); return [g, low, phase, front]; });
 
+  // the banner that the sleigh pulls: a golden pole on two cords
+  yield; const flag = banner(null, clock), HANG = [-3.35, 1.05, 0]; part(all, HANG, k => { k.gloss.cord([[0, -.72, 0], [0, .72, 0]], .045, GOLD, { n: 8, seg: 6 }); for (const s of [-1, 1]) { k.gloss.ball(.085, GOLD, [0, s * .74, 0], { n: 12 }); k.gloss.cord([[0, s * .6, 0], [.75, s * .3 - .08, 0], [1.45, .06, 0]], .022, 0xe2be74, { n: 5, seg: 14 }); } }); flag.root.position.set(...HANG); all.add(flag.root);
+
   // gold dust behind the sleigh
   const N = 110, dust = Array.from({ length: N }, () => ({ age: 9, v: [0, 0, 0] })), geo = new THREE.BufferGeometry(), P = new Float32Array(N * 3), C = new Float32Array(N * 3); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.BufferAttribute(C, 3));
   const mat = new THREE.PointsMaterial({ map, size: .5, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), trail = new THREE.Points(geo, mat); trail.frustumCulled = false; trail.visible = false; const group = new THREE.Group(); group.add(root, trail);
 
   let t = 0, dir = 1, scale = 1, long = .4, low = .3, next = 0, left = 0; const a = new THREE.Vector3(), b = new THREE.Vector3();
-  const path = (u, out) => { const x = -long * .62 + u * (1 + long * 1.24); return place(dir > 0 ? x : 1 - x, low - .135 * Math.sin(u * PI) + .008 * Math.sin(u * 26), out); };
+  const path = (u, out) => { const x = -long * .62 + u * (1 + long * (1.24 + BANNER / SPAN + .1));      // on until the end of the banner has gone
+     return place(dir > 0 ? x : 1 - x, low - .135 * Math.sin(u * PI) + .008 * Math.sin(u * 26), out); };
   return {
     group, get flying() { return root.visible; },
     /** w, h: the screen; units: how wide the screen is at the place where they fly. */
     size(w, h, units) { const px = Math.min(w * .56, h * .42); long = px / w; low = w < h ? .335 : .3; scale = long * units / SPAN; mat.size = scale * .62; },
     update(dt) {
-      t += dt; const n = Math.floor((t - FIRST) / EVERY), u = (t - FIRST - n * EVERY) / LONG, on = n >= 0 && u < 1; dir = n % 2 ? -1 : 1;
+      t += dt; const n = Math.floor((t - FIRST) / EVERY), u = (t - FIRST - n * EVERY) / LONG, on = n >= 0 && u < 1; dir = n % 2 ? -1 : 1; flag.turn(dir < 0);
       if (on) {
         path(u, a); path(Math.min(1, u + .01), b); root.position.copy(a); root.scale.set(dir * scale, scale, scale); root.rotation.z = Math.atan2(b.y - a.y, Math.abs(b.x - a.x) + 1e-6) * .8 * dir;
         for (const [g, low, f, front] of legs) { g.rotation.z = Math.sin(t * 9 + f) * .6 + (front ? .2 : .05); low.rotation.z = -.35 - .55 * (1 + Math.sin(t * 9 + f + 1.4)); }
-        deer.position.y = Math.sin(t * 9) * .07; mask.rotation.z = Math.sin(t * 9 + 1) * .05; seat.rotation.z = Math.sin(t * 4.5) * .018; arm.rotation.z = Math.sin(t * 6) * .3 - .06; top.rotation.z = Math.sin(t * 3) * .05; look.rotation.x = Math.sin(t * 3 + 1) * .04; nose.scale.setScalar(1.45 + .3 * Math.sin(t * 5)); for (const [s, size, i] of glows) s.scale.setScalar(size * (.86 + .14 * Math.sin(t * 4 + i * 1.7)));
+        flag.update(t); deer.position.y = Math.sin(t * 9) * .07; mask.rotation.z = Math.sin(t * 9 + 1) * .05; seat.rotation.z = Math.sin(t * 4.5) * .018; arm.rotation.z = Math.sin(t * 6) * .3 - .06; top.rotation.z = Math.sin(t * 3) * .05; look.rotation.x = Math.sin(t * 3 + 1) * .04; nose.scale.setScalar(1.45 + .3 * Math.sin(t * 5)); for (const [s, size, i] of glows) s.scale.setScalar(size * (.86 + .14 * Math.sin(t * 4 + i * 1.7)));
         for (left += dt * 34; left > 1; left--) { const d = dust[next++ % N], back = 1.6 + Math.random() * 1.9; d.age = 0; d.life = 1.3 + Math.random() * 1.3; d.x = a.x - dir * scale * back; d.y = a.y + scale * (Math.random() * 1.3 - 1.4); d.z = a.z + scale * (Math.random() - .5); d.v = [(Math.random() - .5) * scale * .8, -scale * (.35 + Math.random() * .7)]; d.c = Math.random(); }
       }
       root.visible = on; let some = false;

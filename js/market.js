@@ -1,16 +1,17 @@
 // The Christmas market behind the cards: a street of stalls, the big tree, the old town, snow and fireworks.
 import { THREE, Pile, Kit, cut, starPoints, boards, grains, spot as blob, lamplit, ground as height, detail, rnd, pick } from './build.js';
 import { team } from './santa.js';
-import { bulbs, snow, fireworks, setSize, setClock } from './lights.js';
+import { bulbs, snow, fireworks, setSize, setClock, clock } from './lights.js';
 import { make } from './goods.js';
 import { stall } from './stalls.js';
 import { snowman, fir, post } from './friends.js';
 import { town } from './town.js';
+import { ready, board, skywriting } from './sign.js';
 
 const PI = Math.PI, NIGHT = 0x24306a, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- the tree ---------- */
-const TREE = { x: 0, z: -10, h: 12.4, r: 4.7 };
+const STAR = 14.1, TREE = { x: 0, z: -10, h: 12.4, r: 4.7 };
 function tree(root, light, shine) {
   const g = new THREE.Group(); g.position.set(TREE.x, 0, TREE.z); root.add(g);
   // one twig: a fold with teeth, dark inside and with frost at the tips
@@ -71,26 +72,27 @@ export async function market(cv) {
   const pals = [(q => { q.place(0, 0, 0, .4, .74); q.flat = true; snowman(q); }), (q => { q.place(0, 0, 0, -.4, .85); q.high = true; q.put(make.gift, 0, 0, 0, { s: 1.1 }, 0xcf2a22, 0xf0b13c, { kind: 1, snow: true }); q.put(make.gift, 1.12, 0, .25, { s: .82, ry: .35 }, 0x1f7a48, 0xfff0d0, { kind: 2, snow: true }); })].map(f => { const q = new Kit({ snow: new Pile({ tile: [.55, .55] }), matte: new Pile(), gloss: new Pile() }, light); f(q); return q; }); await breath();
   for (const [x, z, s] of [[-10.2, -4.4, 1.15], [10.2, -4.4, 1.15], [-6.4, -14.5, .9], [6.4, -14.5, .9]]) { k.place(x, height(x, z), z, rnd(6), s); k.fine = .5; fir(k, light, many); k.fine = 1; await breath(); }
   const glowing = new THREE.Vector3(); for (const _ of town(scene, light, glowing)) await breath();
+  // who made it: a board with bulbs on the roofs of the two stalls in front
+  await ready(); for (const s of [-1, 1]) { k.place(s * ROW[0][0], 0, ROW[0][1], -s * ROW[0][2], T); k.put(q => board(q, scene, clock, 3.3, .62), -s * .5, 4.08, 1.35, { rx: -.12 }); } await breath();
   const plank = boards(), both = { cast: true, receive: true }, white = new THREE.MeshLambertMaterial({ vertexColors: true, normalMap: grains(), normalScale: new THREE.Vector2(.7, .7) }), cloth = lamplit(0, { side: THREE.DoubleSide }), shiny = lamplit(1); await breath(); scene.add(k.wood.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, map: plank.map, normalMap: plank.relief }), both), k.soft.mesh(new THREE.MeshLambertMaterial({ vertexColors: true }), both)); await breath();
   scene.add(k.snow.mesh(white, both), k.matte.mesh(cloth, { cast: true }), k.gloss.mesh(shiny, { cast: true })); const [man, gifts] = pals.map(q => { const g = new THREE.Group(); g.add(q.snow.mesh(white, both), q.matte.mesh(cloth, { cast: true }), q.gloss.mesh(shiny, { cast: true })); scene.add(g); return g; }), stand = (g, x, z, s = 1) => { g.position.set(x, height(x, z) - .02, z); g.scale.setScalar(s); }; await breath();
   const glass = k.glass.mesh(lamplit(1.6, { transparent: true, opacity: .2, depthWrite: false })), dark = k.dark.mesh(new THREE.MeshBasicMaterial({ map: blob(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); dark.renderOrder = 1; glass.renderOrder = 2; scene.add(dark, glass, light.points(), shine.points());
-  const Z = -62, works = fireworks(Z); scene.add(works.root); const flakes = snow(still ? 350 : 850); scene.add(flakes); const FLY = -4, made = team(spot); let part = made.next(); while (!part.done) { await breath(); part = made.next(); } const santa = part.value; scene.add(santa.group);
+  const Z = -62, works = fireworks(Z); scene.add(works.root); const flakes = snow(still ? 350 : 850); scene.add(flakes); const FLY = -4, made = team(spot); let part = made.next(); while (!part.done) { await breath(); part = made.next(); } const santa = part.value; scene.add(santa.group); const words = skywriting(spot); scene.add(words.points);
   r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
 
-  let W = 1, H = 1, hz = .57, dpr = Math.min(devicePixelRatio || 1, 2), t = 0, last = 0, next = .4, on = true, side = 0, look = 0, slow = 0, frames = 0, half = false, odd = false; const base = new THREE.Color(0x8fa6ff);
+  const V = new THREE.Vector3(); let W = 1, H = 1, hz = .57, dpr = Math.min(devicePixelRatio || 1, 2), t = 0, last = 0, next = .4, on = true, side = 0, look = 0, slow = 0, frames = 0, half = false, odd = false; const base = new THREE.Color(0x8fa6ff);
   function resize() {
     W = innerWidth; H = innerHeight; const a = W / H, wide = Math.min(1, Math.max(0, (a - .62) / .8)); hz = .42 + .18 * wide; const half = Math.max(.385, .335 / a); cam.fov = 2 * Math.atan(half) * 180 / PI; cam.aspect = a; cam.position.set(0, 2.3, 20 + (1 - wide) * 5); flakes.material.uniforms.front.value = cam.position.z; const n = 1 - wide, f = Math.min(1, n * 1.15); stand(man, -6.9 + f * 4.05, 5.4 + f * 7.9, 1 - f * .22); stand(gifts, 7 - f * 4.35, 5.2 + f * 7.3, 1 - f * .3);
-    cam.setViewOffset(W, H, 0, (.5 - hz) * H, W, H); r.setPixelRatio(dpr); r.setSize(W, H, false); setSize(H * dpr / (2 * half)); santa.size(W, H, 2 * half * a * (cam.position.z - FLY)); r.shadowMap.needsUpdate = true;
+    cam.setViewOffset(W, H, 0, (.5 - hz) * H, W, H); r.setPixelRatio(dpr); r.setSize(W, H, false); setSize(H * dpr / (2 * half)); santa.size(W, H, 2 * half * a * (cam.position.z - FLY)); cam.updateMatrixWorld(); words.size(W, H, 2 * half * a * (cam.position.z - FLY), .5 - V.set(TREE.x, STAR, TREE.z).project(cam).y / 2); r.shadowMap.needsUpdate = true;
   }
-  const V = new THREE.Vector3();
   function spot(x, y, out) { V.set(x * 2 - 1, 1 - y * 2, .5).unproject(cam).sub(cam.position); return out.copy(cam.position).addScaledVector(V, (FLY - cam.position.z) / V.z); }
   /** A firework at this place of the screen. */
   function launch(sx, sy, k = 1) { cam.updateMatrixWorld(); V.set(sx / W * 2 - 1, 1 - sy / H * 2, .5).unproject(cam).sub(cam.position); const q = (Z - cam.position.z) / V.z; return V.z < 0 && works.launch(cam.position.x + V.x * q, Math.max(9, cam.position.y + V.y * q), k); }
   function step(dt, real = dt) {
     t += dt; setClock(still ? t * .3 : t); look += (side - look) * Math.min(1, dt * 2.6); cam.position.x = look * 1.1 + (still ? 0 : Math.sin(t * .16) * .35); cam.rotation.y = -look * .018;
     star.rotation.y = Math.sin(t * .8) * .5; works.update(dt); const g = works.glow; if (!still) { hemi.intensity = 1.5 + Math.min(1.3, g.power * .75); hemi.color.copy(base).lerp(V2.setRGB(...norm(g.color)), Math.min(.45, g.power * .3)); } hot.set(g.color.r, g.color.g, g.color.b).multiplyScalar(still ? .3 : 1); glowing.copy(hot);
-    if ((next -= dt) < 0) { next = still ? 5 : 1.1 + Math.random() * 1.5; const m = Math.min(W, H); if (works.busy < (still ? 1 : 3)) launch(W * (.08 + Math.random() * .84), H * hz * (.15 + Math.random() * .36), W < H ? .8 : 1.16); }
-    cam.updateMatrixWorld(); santa.update(real); r.render(scene, cam);
+    if ((next -= dt) < 0) { next = still ? 5 : 1.1 + Math.random() * 1.5; const q = words.on, x = .08 + Math.random() * .84; if (works.busy < (still ? 1 : 3) && !(q && x > q[0] - .06 && x < q[1] + .06)) launch(W * x, H * hz * (.15 + Math.random() * .36), W < H ? .8 : 1.16); }
+    cam.updateMatrixWorld(); santa.update(real); words.update(real); r.render(scene, cam);
   }
   const V2 = new THREE.Color(), norm = c => { const m = Math.max(c.r, c.g, c.b, .001); return [c.r / m, c.g / m, c.b / m]; };
   function loop(now) {

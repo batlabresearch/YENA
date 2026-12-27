@@ -4,7 +4,7 @@ import { THREE, raw, rnd } from './build.js';
 const size = { value: 1 };                       // pixels that one unit covers at a distance of one
 export const setSize = v => { size.value = v; };
 const add = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
-const clock = { value: 0 }; export const setClock = t => { clock.value = t; };
+export const clock = { value: 0 }; export const setClock = t => { clock.value = t; };
 
 /** A list of round lights. put(x, y, z, color, size, calm): calm 1 does not twinkle. */
 export function bulbs(haze = .015) {
@@ -20,6 +20,30 @@ export function bulbs(haze = .015) {
       })); m.frustumCulled = false; return m;
     },
   };
+}
+
+/** Little stars with four points that flash now and then. */
+export function glints() {
+  const p = [], c = [], q = [];
+  return {
+    put(x, y, z, color, s = 1) { const i = q.length / 3; p.push(x, y, z); c.push(...raw(color)); q.push(s, i * 2.4 % 6.28, 1.1 + (i * .618 % 1) * .9); },
+    points() {
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('q', new THREE.Float32BufferAttribute(q, 3));
+      const m = new THREE.Points(g, new THREE.ShaderMaterial({ ...add, uniforms: { size, clock },
+        vertexShader: 'uniform float size,clock; attribute vec3 q,color; varying vec3 c; void main(){ float k=pow(max(0.,sin(clock*q.z+q.y)),5.); c=color*k; vec4 v=modelViewMatrix*vec4(position,1.); gl_PointSize=size*q.x*length(modelMatrix[1].xyz)*(.35+.65*k)/-v.z; gl_Position=projectionMatrix*v; }',
+        fragmentShader: 'varying vec3 c; void main(){ vec2 p=abs(gl_PointCoord-.5)*2.; float r=length(p), s=max(0.,1.-r)*(.022/(p.x*p.y+.012)+pow(max(0.,1.-r*1.6),3.)); gl_FragColor=vec4(c*min(s,1.4),1.); }' })); m.frustumCulled = false; m.renderOrder = 3; return m;
+    },
+  };
+}
+/** Sparks that fly out of one spot, form a picture of dots, twinkle there and fall down. */
+export function writing(dots) {
+  const p = [], q = []; dots.forEach(([x, y], i) => { p.push(x, y, 0); q.push(i * .618 % 1, i * .7549 % 1, x + .5); }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('q', new THREE.Float32BufferAttribute(q, 3));
+  const u = { size, clock, a: { value: 0 }, life: { value: 9 }, dot: { value: 1 } }, points = new THREE.Points(g, new THREE.ShaderMaterial({ ...add, uniforms: u,
+    vertexShader: `uniform float size,clock,a,life,dot; attribute vec3 q; varying vec3 c; varying float star; void main(){ float t=a-q.z*1.5-q.x*.25, in1=clamp(t/.7,0.,1.), e=1.-pow(1.-in1,3.), o=max(0.,a-(life-2.)-q.x*.7-q.z*.4); vec3 p=position; p+=(1.-e)*vec3((q.x-.5)*.22,(q.y-.5)*.3,0.); p.y-=o*o*.06; p.x+=(q.y-.5)*o*.04;
+      float w=.72+.28*sin(clock*(3.+q.x*5.)+q.y*40.), f=pow(max(0.,sin(clock*1.7+q.x*6.28+q.y*31.)),28.); star=step(.86,q.y)*f; c=mix(vec3(1.,.72,.2),vec3(1.,.95,.75),q.y*.7+star)*w*step(0.,t)*(1.+(1.-in1)*.8)*clamp(1.-o/1.1,0.,1.);
+      vec4 v=modelViewMatrix*vec4(p,1.); gl_PointSize=size*dot*(1.7+star*6.)/-v.z; gl_Position=projectionMatrix*v; }`,
+    fragmentShader: 'varying vec3 c; varying float star; void main(){ vec2 p=abs(gl_PointCoord-.5)*2.; float r=length(p); if(r>1.) discard; float k=smoothstep(.62,.25,r)+pow(1.-r,2.)*.3, s=max(0.,1.-r)*(.02/(p.x*p.y+.012)); gl_FragColor=vec4(c*mix(k,min(s,1.5),step(.02,star)),1.); }' })); points.frustumCulled = false; points.renderOrder = 3;
+  return { points, fit(d) { u.dot.value = d; }, age(a, life) { u.a.value = a; u.life.value = life; } };
 }
 
 export function snow(n) {
