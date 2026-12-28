@@ -1,7 +1,7 @@
 // The market page: choose a child once, choose a card, play.
 import { APPS, PICS, MOST, kids, me, load, choose, taken, apart, join, add, change, remove, enter, done, clean, langOf, setLang, GUIDES } from './kids.js';
 import { holdButton } from './hold.js';
-import { bell, pop, wake } from './sfx.js';
+import { bell, pop, wake, lend, back } from './sfx.js';
 
 const $ = s => document.querySelector(s), row = $('#row'), cards = [...row.children], order = cards.map(c => c.dataset.app), who = $('#who'), box = $('#app'), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const esc = t => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`), face = p => `<img src="pics/face/${p}.webp" alt="">`, AGES = ['만 3세', '만 4세', '만 5세', '만 6세', '만 7세'];
@@ -67,7 +67,7 @@ async function renew(a) {
 const ready = {}; for (const a of order) ready[a] = renew(a).then(() => { ready[a] = null; });
 function open(a, from) {
   if (!me) { next = a; return ask(); } if (frame) return;
-  const A = APPS[a], r = from?.getBoundingClientRect(); me.card = a; enter(a); bell(3); next = null;
+  const A = APPS[a], r = from?.getBoundingClientRect(); me.card = a; enter(a); bell(3); lend(); next = null;
   if (matchMedia('(pointer:coarse)').matches) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => { });      // asked for here, so that it lasts while apps change
   box.style.setProperty('--bg', A.color); box.style.setProperty('--px', `${r ? r.left + r.width / 2 : innerWidth / 2}px`); box.style.setProperty('--py', `${r ? r.top + r.height / 2 : innerHeight / 2}px`);
   frame = document.createElement('iframe'); frame.title = A.name; frame.allow = "fullscreen 'none'"; const f = frame; f.onload = () => {
@@ -82,7 +82,7 @@ function open(a, from) {
 }
 const leave = () => { if (history.state?.app) history.back(); else shut(); };
 function shut() {
-  if (!frame) return; frame = null; box.replaceChildren(); box.className = 'out'; scene?.rest(false); load(); badge(); films(true); size(); setTimeout(() => { if (!frame) box.hidden = true; }, still ? 0 : 300); if (!me) ask(); fresh();
+  if (!frame) return; frame = null; box.replaceChildren(); back(); box.className = 'out'; scene?.rest(false); load(); badge(); films(true); size(); setTimeout(() => { if (!frame) box.hidden = true; }, still ? 0 : 300); if (!me) ask(); fresh();
 }
 addEventListener('popstate', () => { if (!history.state?.app) shut(); else if (!frame) history.replaceState(null, '', location.pathname); });
 addEventListener('message', e => { if (e.origin === location.origin && e.data === 'helper-market' && frame && e.source === frame.contentWindow) leave(); });
