@@ -14,14 +14,14 @@ import('./market.js').then(async m => { scene = await m.market($('#gl')); $('#gl
 $('#flakes').innerHTML = Array.from({ length: 24 }, (_, i) => { const k = (i * .618) % 1, s = .6 + ((i * .37) % 1) * 1.7; return `<i style="--x:${(k * 104 - 2).toFixed(1)}%;--s:${s.toFixed(2)}vmin;--o:${(.45 + (i % 5) * .1).toFixed(2)};--t:${(17 - s * 3.4 + (i % 4)).toFixed(1)}s;--d:${(-i * 1.37).toFixed(1)}s;--a:${((i % 2 ? 1 : -1) * (2 + i % 4)).toFixed(1)}vw"></i>`; }).join('');
 $('#gl').addEventListener('pointerdown', e => { wake(); pop(); scene?.launch(e.clientX, e.clientY, 1); });
 
-/* ---------- the cards: all four can always be seen: side by side on a wide screen, two by two on an upright one ---------- */
+/* ---------- the cards: all of them can always be seen: side by side on a wide screen, in rows of three on an upright one ---------- */
 const N = cards.length; let at = 1, to = 1, speed = 0, turn = 0, last = 0, drag = null, wide = 0, high = 0, grid = false;
 const mod = (n, m) => ((n % m) + m) % m, now = () => mod(Math.round(to), N), near = d => mod(d + 1, N) - 1, dots = $('#dots');
 dots.innerHTML = order.map((a, i) => `<button data-i="${i}" aria-label="${APPS[a].name}"></button>`).join('');
 cards.forEach(c => { c.querySelector('.go').innerHTML = PLAY; }); $('#prev').innerHTML = $('#next').innerHTML = NEXT;
 function draw() {
   cards.forEach((c, i) => {
-    const d = mod(i - at + N / 2, N) - N / 2, a = Math.abs(d), x = grid ? i % 2 - .5 : i - (N - 1) / 2, y = grid ? (Math.floor(i / 2) - .5) * .97 * high : 0; c.style.transform = `translate3d(${(x * .97 * wide).toFixed(1)}px,${(y + Math.min(a, 1.5) * wide * .03).toFixed(1)}px,${(-Math.min(a, 1.5) * 60).toFixed(0)}px) rotateY(${(-Math.max(-1.5, Math.min(1.5, x * .6)) * 13).toFixed(2)}deg) scale(${(1 - Math.min(a, 1) * .16).toFixed(4)})`;
+    const d = mod(i - at + N / 2, N) - N / 2, a = Math.abs(d), r = Math.floor(i / 3), x = grid ? i % 3 - (Math.min(3, N - r * 3) - 1) / 2 : i - (N - 1) / 2, y = grid ? (r - (Math.ceil(N / 3) - 1) / 2) * .97 * high : 0; c.style.transform = `translate3d(${(x * .97 * wide).toFixed(1)}px,${(y + Math.min(a, 1.5) * wide * .03).toFixed(1)}px,${(-Math.min(a, 1.5) * 60).toFixed(0)}px) rotateY(${(-Math.max(-1.5, Math.min(1.5, x * .6)) * 13).toFixed(2)}deg) scale(${(1 - Math.min(a, 1) * .16).toFixed(4)})`;
     c.style.zIndex = a < .5 ? 3 : 2;
   });
   scene?.turn(Math.sin((at - 1) * Math.PI * 2 / N) * .9);
@@ -87,7 +87,7 @@ function shut() {
 addEventListener('popstate', () => { if (!history.state?.app) shut(); else if (!frame) history.replaceState(null, '', location.pathname); });
 addEventListener('message', e => { if (e.origin === location.origin && e.data === 'helper-market' && frame && e.source === frame.contentWindow) leave(); });
 
-/* ---------- who is playing: once for all four apps ---------- */
+/* ---------- who is playing: once for all apps ---------- */
 /** A long name gets smaller letters, so that nothing of it is cut off. */
 const whole = () => document.querySelectorAll('#me b,.who b').forEach(b => { b.style.fontSize = ''; const k = b.clientWidth / b.scrollWidth; if (k < 1) b.style.fontSize = `${(parseFloat(getComputedStyle(b).fontSize) * k - .2).toFixed(1)}px`; });
 addEventListener('resize', whole); document.fonts?.addEventListener('loadingdone', () => { whole(); names(); });
@@ -108,9 +108,9 @@ function form(k, ok, back) {
   who.innerHTML = `<div class="join" lang="ko"><h2>${k ? '아이디 고치기' : '아이디 만들기'}</h2><input maxlength="10" placeholder="이름이나 별명 (10자까지)" aria-label="아이디" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
     <h3>내 그림 고르기</h3>${Object.values(APPS).map(a => `<div class="faces">${Object.entries(a.pics).map(([p, t]) => `<button type="button" data-p="${p}" aria-label="${t}">${face(p)}</button>`).join('')}</div>`).join('')}
     <h3>나이</h3><div class="ages">${AGES.map((t, i) => `<button type="button" data-a="${i + 1}">${t}</button>`).join('')}</div>
-    <p>${k ? '나이를 바꾸면 공룡, 행성, 무지개 앱의 놀이 단계가 모두 그 나이로 바뀝니다.' : '공룡, 행성, 무지개, 바다 앱을 이 아이디 하나로 씁니다. 공룡, 행성, 무지개 놀이는 나이에 맞게 시작하고, 각 앱의 부모 화면에서 따로 바꿀 수 있습니다.'}</p>
+    <p>${k ? '나이를 바꾸면 공룡, 행성, 무지개, 숲 앱의 놀이 단계가 모두 그 나이로 바뀝니다.' : '공룡, 행성, 무지개, 바다, 숲 앱을 이 아이디 하나로 씁니다. 공룡, 행성, 무지개, 숲 놀이는 나이에 맞게 시작하고, 각 앱의 부모 화면에서 따로 바꿀 수 있습니다. 숲 놀이는 지금 만 3세와 만 4세 단계가 있고, 만 5세부터는 만 4세 놀이로 시작합니다.'}</p>
     <h3>설명 언어</h3><div class="ages three">${TONGUES.filter(([l]) => GUIDES.includes(l)).map(([l, t]) => `<button type="button" data-say="${l}">${t}</button>`).join('')}</div><p>놀이 방법과 이야기를 들려주는 언어입니다. 하나만 고릅니다. 한국어나 중국어를 처음 고르면 앱을 열 때 음성을 내려받으므로 인터넷이 필요합니다.</p>
-    <h3>단어 읽기</h3><div class="ages three">${TONGUES.map(([l, t]) => `<button type="button" data-word="${l}">${t}</button>`).join('')}</div><p>공룡, 행성, 색, 바다 친구의 이름을 읽어 줄 언어입니다. 여러 개를 고르면 영어, 한국어, 중국어 순서로 읽습니다.</p>
+    <h3>단어 읽기</h3><div class="ages three">${TONGUES.map(([l, t]) => `<button type="button" data-word="${l}">${t}</button>`).join('')}</div><p>공룡, 행성, 색, 바다와 숲 친구의 이름을 읽어 줄 언어입니다. 여러 개를 고르면 영어, 한국어, 중국어 순서로 읽습니다.</p>
     <p class="no" role="alert"></p><footer>${k || kids.length ? '<button type="button" class="stop">취소</button>' : ''}<button type="button" class="ok">${k ? '저장' : '시작하기'}</button></footer></div>`;
   const f = who.firstElementChild, name = f.querySelector('input'), no = f.querySelector('.no'); name.value = k?.name ?? '';
   const mark = () => { f.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === pic)); f.querySelectorAll('[data-a]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.a === age)); f.querySelectorAll('[data-say]').forEach(b => b.setAttribute('aria-pressed', b.dataset.say === lang.say)); f.querySelectorAll('[data-word]').forEach(b => b.setAttribute('aria-pressed', lang.words.includes(b.dataset.word))); }, stop = t => { no.textContent = t; no.scrollIntoView({ block: 'nearest' }); };
@@ -125,8 +125,8 @@ function form(k, ok, back) {
 /* ---------- for parents ---------- */
 const dlg = $('#parent'); let sure = null;
 function parent() {
-  dlg.innerHTML = `<h2>아이디 관리</h2>${kids.map((k, i) => `<div class="id ${sure === k ? 'sure' : ''}">${face(k.pic)}<b>${esc(k.name)}</b><small>${sure === k ? '네 앱에 저장된 별, 카드, 만든 것, 수족관 친구까지 모두 지워지고 되돌릴 수 없습니다.' : done(k)}</small><span>${sure === k ? `<button type="button" data-no>취소</button><button type="button" class="cut" data-yes="${i}">모두 지우기</button>` : `<button type="button" data-edit="${i}">고치기</button><button type="button" class="cut" data-cut="${i}">지우기</button>`}</span></div>`).join('')}
-    <p>아이디 하나로 네 앱을 모두 씁니다. 기록은 이 기기에만 저장되고 다른 기기로 옮겨지지 않습니다. 브라우저의 사이트 데이터를 지우면 함께 사라집니다.</p>${kids.some(k => kids.some(q => apart(k, q))) ? '<p><strong>앱마다 다른 이름으로 만들었던 아이디는 이름을 같게 고치면 하나로 합쳐집니다.</strong></p>' : ''}<p>설명 언어와 단어 읽기 언어는 ‘고치기’에서 아이디마다 정하고, 네 앱에 모두 적용됩니다. 하루 사용 시간, 놀이 단계, 소리는 각 앱의 톱니바퀴에서 정합니다. Ocean World에는 아직 그 설정이 없습니다.</p><p class="by">사용한 자료: 행성과 별 사진은 Solar System Scope (CC BY 4.0), 크기를 줄이고 얼굴을 그려 사용. 글꼴은 Quicksand, Noto Sans KR (OFL). 3D는 three.js (MIT).</p>
+  dlg.innerHTML = `<h2>아이디 관리</h2>${kids.map((k, i) => `<div class="id ${sure === k ? 'sure' : ''}">${face(k.pic)}<b>${esc(k.name)}</b><small>${sure === k ? '다섯 앱에 저장된 별, 카드, 만든 것, 수족관 친구까지 모두 지워지고 되돌릴 수 없습니다.' : done(k)}</small><span>${sure === k ? `<button type="button" data-no>취소</button><button type="button" class="cut" data-yes="${i}">모두 지우기</button>` : `<button type="button" data-edit="${i}">고치기</button><button type="button" class="cut" data-cut="${i}">지우기</button>`}</span></div>`).join('')}
+    <p>아이디 하나로 다섯 앱을 모두 씁니다. 기록은 이 기기에만 저장되고 다른 기기로 옮겨지지 않습니다. 브라우저의 사이트 데이터를 지우면 함께 사라집니다.</p>${kids.some(k => kids.some(q => apart(k, q))) ? '<p><strong>앱마다 다른 이름으로 만들었던 아이디는 이름을 같게 고치면 하나로 합쳐집니다.</strong></p>' : ''}<p>설명 언어와 단어 읽기 언어는 ‘고치기’에서 아이디마다 정하고, 다섯 앱에 모두 적용됩니다. 하루 사용 시간, 놀이 단계, 소리는 각 앱의 톱니바퀴에서 정합니다. Ocean World에는 아직 그 설정이 없고, Forest World에는 하루 사용 시간이 없습니다.</p><p class="by">사용한 자료: 행성과 별 사진은 Solar System Scope (CC BY 4.0), 크기를 줄이고 얼굴을 그려 사용. 글꼴은 Quicksand, Noto Sans KR (OFL). 3D는 three.js (MIT).</p>
     <footer>${kids.length < MOST ? '<button type="button" data-new>새 아이디 만들기</button>' : ''}<button type="button" class="ok" data-close>닫기</button></footer>`;
   if (!dlg.open) dlg.showModal();
 }
@@ -142,7 +142,7 @@ holdButton($('#gear'), () => { hint.classList.remove('on'); sure = null; next = 
 for (const t of ['contextmenu', 'gesturestart', 'dragstart']) document.addEventListener(t, e => e.preventDefault());
 
 /* ---------- start ---------- */
-load(); const wish = [location.hash.slice(1), kids.some(k => k.app.ocean !== undefined) ? '' : 'ocean', me?.card].map(a => order.indexOf(a)).find(i => i >= 0) ?? 1; at = to = wish; if (location.hash || history.state) history.replaceState(null, '', location.pathname);      // the card of the address, the newest app until somebody has opened it once, or the app this child played last
+load(); const wish = [location.hash.slice(1), kids.some(k => k.app.forest !== undefined) ? '' : 'forest', me?.card].map(a => order.indexOf(a)).find(i => i >= 0) ?? 1; at = to = wish; if (location.hash || history.state) history.replaceState(null, '', location.pathname);      // the card of the address, the newest app until somebody has opened it once, or the app this child played last
 badge(); mark(); size(); films(true); if (!me) ask();
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   const w = navigator.serviceWorker; if (w.controller) w.addEventListener('controllerchange', () => { stale = true; fresh(); });      // a newer market has been kept: show it now, not only the next time

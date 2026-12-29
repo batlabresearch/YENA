@@ -1,4 +1,4 @@
-// One ID for all four apps. Everything stays on this device: the apps and this page share the same address, so they can read the same storage.
+// One ID for all five apps. Everything stays on this device: the apps and this page share the same address, so they can read the same storage.
 const KEY = 'helper-kids';
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
@@ -11,6 +11,7 @@ export const APPS = {
   rainbow: { name: 'Rainbow World', url: '../rainbow/', color: '#5fa8e6', list: 'rainbow-helper-players', base: 'rainbow-helper-v1', stages: ['blocks', 'beads', 'hide', 'mix', 'train', 'song', 'stack', 'pop', 'talk'], pics: { red: '빨강', orange: '주황', yellow: '노랑', green: '초록', blue: '파랑', indigo: '남색', purple: '보라' } },
   // no stages for every age in this one yet
   ocean: { name: 'Ocean World', url: '../ocean/', color: '#1b87b0', list: 'ocean-helper-players', base: 'ocean-helper-v1', stages: null, pics: { clown: '흰동가리', tang: '남양쥐돔', parrot: '비늘돔', butterfly: '나비고기', seahorse: '해마', snail: '소라', lobster: '바닷가재', dolphin: '돌고래', turtle: '바다거북' } },
+  forest: { name: 'Forest World', url: '../forest/', color: '#5f9a48', list: 'forest-helper-players', base: 'forest-helper-v1', stages: ['nuts', 'nest', 'heart', 'map', 'gift'], pics: { squirrel: '다람쥐', bird: '파랑새', hedgehog: '고슴도치', bee: '꿀벌', acorn: '도토리', mushroom: '버섯' } },
 };
 export const PICS = Object.assign({}, ...Object.values(APPS).map(a => a.pics)), MOST = 8;
 export const clean = t => t.replace(/\s+/g, ' ').trim();
@@ -64,13 +65,13 @@ export const GUIDES = ['en', 'ko', 'zh'];
 /** {say: the one language of all sentences, words: the languages of the names} */
 export function langOf(k) { const o = k && read(LANG)?.[k.id], w = LANGS.filter(l => o?.words?.includes?.(l)); return { say: GUIDES.includes(o?.say) ? o.say : 'en', words: w.length ? w : [...LANGS] }; }
 export function setLang(k, v) { const o = { ...read(LANG) }; if (v) o[k.id] = { say: v.say, words: LANGS.filter(l => v.words.includes(l)) }; else delete o[k.id]; write(LANG, o); }
-/** Takes an ID away together with everything it has in the four apps. */
+/** Takes an ID away together with everything it has in the five apps. */
 export function remove(k) {
   for (const a in APPS) { if (k.app[a] === undefined) continue; const l = playersOf(a); l.list = l.list.filter(p => p.k !== k.app[a]); if (l.last === k.app[a]) l.last = l.list[0]?.k ?? ''; write(APPS[a].list, l); drop(APPS[a].base + k.app[a]); }
   setLang(k, null); kids.splice(kids.indexOf(k), 1); if (me === k) me = null; keep();
 }
 /** What this child has done so far, in a few words for the parent. */
 export function done(k) {
-  const o = a => k.app[a] === undefined ? null : read(APPS[a].base + k.app[a]), d = o('dino'), p = o('planet'), r = o('rainbow'), s = o('ocean');
-  return [d && `공룡 별 ${d.stars ?? 0}개`, p && `행성 별 ${p.stars ?? 0}개`, r && `무지개 ${r.visits ?? 0}일`, s && `바다 친구 ${s.pets?.length ?? 0}마리`].filter(Boolean).join(', ') || '아직 놀이 기록이 없습니다';
+  const o = a => k.app[a] === undefined ? null : read(APPS[a].base + k.app[a]), d = o('dino'), p = o('planet'), r = o('rainbow'), s = o('ocean'), f = o('forest');
+  return [d && `공룡 별 ${d.stars ?? 0}개`, p && `행성 별 ${p.stars ?? 0}개`, r && `무지개 ${r.visits ?? 0}일`, s && `바다 친구 ${s.pets?.length ?? 0}마리`, f && `숲 놀이 ${Object.values(f.done ?? {}).reduce((a, b) => a + b, 0)}번`].filter(Boolean).join(', ') || '아직 놀이 기록이 없습니다';
 }
