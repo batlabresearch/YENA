@@ -108,7 +108,7 @@ function form(k, ok, back) {
   who.innerHTML = `<div class="join" lang="ko"><h2>${k ? '아이디 고치기' : '아이디 만들기'}</h2><input maxlength="10" placeholder="이름이나 별명 (10자까지)" aria-label="아이디" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
     <h3>내 그림 고르기</h3>${Object.values(APPS).map(a => `<div class="faces">${Object.entries(a.pics).map(([p, t]) => `<button type="button" data-p="${p}" aria-label="${t}">${face(p)}</button>`).join('')}</div>`).join('')}
     <h3>나이</h3><div class="ages">${AGES.map((t, i) => `<button type="button" data-a="${i + 1}">${t}</button>`).join('')}</div>
-    <p>${k ? '나이를 바꾸면 공룡, 행성, 무지개, 숲 앱의 놀이 단계가 모두 그 나이로 바뀝니다.' : '공룡, 행성, 무지개, 바다, 숲 앱을 이 아이디 하나로 씁니다. 공룡, 행성, 무지개, 숲 놀이는 나이에 맞게 시작하고, 각 앱의 부모 화면에서 따로 바꿀 수 있습니다. 숲 놀이는 지금 만 3세와 만 4세 단계가 있고, 만 5세부터는 만 4세 놀이로 시작합니다.'}</p>
+    <p>${k ? '나이를 바꾸면 다섯 앱의 놀이 단계가 모두 그 나이로 바뀝니다.' : '공룡, 행성, 무지개, 바다, 숲 앱을 이 아이디 하나로 씁니다. 놀이는 나이에 맞게 시작하고, 각 앱의 부모 화면에서 따로 바꿀 수 있습니다. 숲 놀이는 지금 만 3세와 만 4세 단계가 있고, 만 5세부터는 만 4세 놀이로 시작합니다.'}</p>
     <h3>설명 언어</h3><div class="ages three">${TONGUES.filter(([l]) => GUIDES.includes(l)).map(([l, t]) => `<button type="button" data-say="${l}">${t}</button>`).join('')}</div><p>놀이 방법과 이야기를 들려주는 언어입니다. 하나만 고릅니다. 한국어나 중국어를 처음 고르면 앱을 열 때 음성을 내려받으므로 인터넷이 필요합니다.</p>
     <h3>단어 읽기</h3><div class="ages three">${TONGUES.map(([l, t]) => `<button type="button" data-word="${l}">${t}</button>`).join('')}</div><p>공룡, 행성, 색, 바다와 숲 친구의 이름을 읽어 줄 언어입니다. 여러 개를 고르면 영어, 한국어, 중국어 순서로 읽습니다.</p>
     <p class="no" role="alert"></p><footer>${k || kids.length ? '<button type="button" class="stop">취소</button>' : ''}<button type="button" class="ok">${k ? '저장' : '시작하기'}</button></footer></div>`;
@@ -126,7 +126,7 @@ function form(k, ok, back) {
 const dlg = $('#parent'); let sure = null;
 function parent() {
   dlg.innerHTML = `<h2>아이디 관리</h2>${kids.map((k, i) => `<div class="id ${sure === k ? 'sure' : ''}">${face(k.pic)}<b>${esc(k.name)}</b><small>${sure === k ? '다섯 앱에 저장된 별, 카드, 만든 것, 수족관 친구까지 모두 지워지고 되돌릴 수 없습니다.' : done(k)}</small><span>${sure === k ? `<button type="button" data-no>취소</button><button type="button" class="cut" data-yes="${i}">모두 지우기</button>` : `<button type="button" data-edit="${i}">고치기</button><button type="button" class="cut" data-cut="${i}">지우기</button>`}</span></div>`).join('')}
-    <p>아이디 하나로 다섯 앱을 모두 씁니다. 기록은 이 기기에만 저장되고 다른 기기로 옮겨지지 않습니다. 브라우저의 사이트 데이터를 지우면 함께 사라집니다.</p>${kids.some(k => kids.some(q => apart(k, q))) ? '<p><strong>앱마다 다른 이름으로 만들었던 아이디는 이름을 같게 고치면 하나로 합쳐집니다.</strong></p>' : ''}<p>설명 언어와 단어 읽기 언어는 ‘고치기’에서 아이디마다 정하고, 다섯 앱에 모두 적용됩니다. 하루 사용 시간, 놀이 단계, 소리는 각 앱의 톱니바퀴에서 정합니다. Ocean World에는 아직 그 설정이 없고, Forest World에는 하루 사용 시간이 없습니다.</p><p class="by">사용한 자료: 행성과 별 사진은 Solar System Scope (CC BY 4.0), 크기를 줄이고 얼굴을 그려 사용. 글꼴은 Quicksand, Noto Sans KR (OFL). 3D는 three.js (MIT).</p>
+    <p>아이디 하나로 다섯 앱을 모두 씁니다. 기록은 이 기기에만 저장되고 다른 기기로 옮겨지지 않습니다. 브라우저의 사이트 데이터를 지우면 함께 사라집니다.</p>${kids.some(k => kids.some(q => apart(k, q))) ? '<p><strong>앱마다 다른 이름으로 만들었던 아이디는 이름을 같게 고치면 하나로 합쳐집니다.</strong></p>' : ''}<p>설명 언어와 단어 읽기 언어는 ‘고치기’에서 아이디마다 정하고, 다섯 앱에 모두 적용됩니다. 하루 사용 시간, 놀이 단계, 소리는 각 앱의 톱니바퀴에서 정합니다. Ocean World에는 하루 사용 시간과 소리 설정이 아직 없고, Forest World에는 하루 사용 시간이 없습니다.</p><p class="by">사용한 자료: 행성과 별 사진은 Solar System Scope (CC BY 4.0), 크기를 줄이고 얼굴을 그려 사용. 글꼴은 Quicksand, Noto Sans KR (OFL). 3D는 three.js (MIT).</p>
     <footer>${kids.length < MOST ? '<button type="button" data-new>새 아이디 만들기</button>' : ''}<button type="button" class="ok" data-close>닫기</button></footer>`;
   if (!dlg.open) dlg.showModal();
 }
