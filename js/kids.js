@@ -10,7 +10,7 @@ export const APPS = {
   planet: { name: 'Planet Helper', url: '../planet-helper/', color: '#0b1d29', list: 'planet-helper-players', base: 'planet-helper-v1', stages: ['launch', 'bath', 'post', 'workshop', 'talk'], pics: { mercury: '수성', venus: '금성', earth: '지구', mars: '화성', jupiter: '목성', saturn: '토성', uranus: '천왕성', neptune: '해왕성' } },
   rainbow: { name: 'Rainbow World', url: '../rainbow/', color: '#5fa8e6', list: 'rainbow-helper-players', base: 'rainbow-helper-v1', stages: ['blocks', 'beads', 'hide', 'mix', 'train', 'song', 'stack', 'pop', 'talk'], pics: { red: '빨강', orange: '주황', yellow: '노랑', green: '초록', blue: '파랑', indigo: '남색', purple: '보라' } },
   ocean: { name: 'Ocean World', url: '../ocean/', color: '#1b87b0', list: 'ocean-helper-players', base: 'ocean-helper-v1', stages: ['house'], pics: { clown: '흰동가리', tang: '남양쥐돔', parrot: '비늘돔', butterfly: '나비고기', seahorse: '해마', snail: '소라', lobster: '바닷가재', dolphin: '돌고래', turtle: '바다거북' } },
-  forest: { name: 'Forest World', url: '../forest/', color: '#5f9a48', list: 'forest-helper-players', base: 'forest-helper-v1', stages: ['nuts', 'nest', 'heart', 'map', 'gift'], pics: { squirrel: '다람쥐', bird: '파랑새', hedgehog: '고슴도치', bee: '꿀벌', acorn: '도토리', mushroom: '버섯' } },
+  forest: { name: 'Forest Town', url: '../forest/', color: '#5f9a48', list: 'forest-helper-players', base: 'forest-helper-v1', stages: ['nuts', 'nest', 'heart', 'map', 'gift'], pics: { squirrel: '다람쥐', bird: '파랑새', hedgehog: '고슴도치', bee: '꿀벌', acorn: '도토리', mushroom: '버섯' } },
 };
 export const PICS = Object.assign({}, ...Object.values(APPS).map(a => a.pics)), MOST = 8;
 export const clean = t => t.replace(/\s+/g, ' ').trim();
