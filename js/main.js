@@ -126,7 +126,7 @@ function form(k, ok, back) {
 const dlg = $('#parent'); let sure = null;
 function parent() {
   dlg.innerHTML = `<h2>아이디 관리</h2>${kids.map((k, i) => `<div class="id ${sure === k ? 'sure' : ''}">${face(k.pic)}<b>${esc(k.name)}</b><small>${sure === k ? '다섯 앱에 저장된 별, 카드, 만든 것, 수족관 친구까지 모두 지워지고 되돌릴 수 없습니다.' : done(k)}</small><span>${sure === k ? `<button type="button" data-no>취소</button><button type="button" class="cut" data-yes="${i}">모두 지우기</button>` : `<button type="button" data-edit="${i}">고치기</button><button type="button" class="cut" data-cut="${i}">지우기</button>`}</span></div>`).join('')}
-    <p>아이디 하나로 다섯 앱을 모두 씁니다. 기록은 이 기기에만 저장되고 다른 기기로 옮겨지지 않습니다. 브라우저의 사이트 데이터를 지우면 함께 사라집니다.</p>${kids.some(k => kids.some(q => apart(k, q))) ? '<p><strong>앱마다 다른 이름으로 만들었던 아이디는 이름을 같게 고치면 하나로 합쳐집니다.</strong></p>' : ''}<p>설명 언어와 단어 읽기 언어는 ‘고치기’에서 아이디마다 정하고, 다섯 앱에 모두 적용됩니다. 하루 사용 시간, 놀이 단계, 소리는 각 앱의 톱니바퀴에서 정합니다. Ocean World에는 하루 사용 시간과 소리 설정이 아직 없고, Forest Town에는 하루 사용 시간이 없습니다.</p><p class="by">사용한 자료: 행성과 별 사진은 Solar System Scope (CC BY 4.0), 크기를 줄이고 얼굴을 그려 사용. 글꼴은 Quicksand, Noto Sans KR (OFL). 3D는 three.js (MIT).</p>
+    <p>아이디 하나로 다섯 앱을 모두 씁니다. 기록은 이 기기에만 저장되고 다른 기기로 옮겨지지 않습니다. 브라우저의 사이트 데이터를 지우면 함께 사라집니다.</p>${kids.some(k => kids.some(q => apart(k, q))) ? '<p><strong>앱마다 다른 이름으로 만들었던 아이디는 이름을 같게 고치면 하나로 합쳐집니다.</strong></p>' : ''}<p>설명 언어와 단어 읽기 언어는 ‘고치기’에서 아이디마다 정하고, 다섯 앱에 모두 적용됩니다. 하루 사용 시간, 놀이 단계, 소리는 각 앱의 톱니바퀴에서 정합니다.</p><p class="by">사용한 자료: 행성과 별 사진은 Solar System Scope (CC BY 4.0), 크기를 줄이고 얼굴을 그려 사용. 글꼴은 Quicksand, Noto Sans KR (OFL). 3D는 three.js (MIT).</p>
     <footer>${kids.length < MOST ? '<button type="button" data-new>새 아이디 만들기</button>' : ''}<button type="button" class="ok" data-close>닫기</button></footer>`;
   if (!dlg.open) dlg.showModal();
 }
