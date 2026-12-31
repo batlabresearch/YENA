@@ -15,7 +15,7 @@ $('#flakes').innerHTML = Array.from({ length: 24 }, (_, i) => { const k = (i * .
 $('#gl').addEventListener('pointerdown', e => { wake(); pop(); scene?.launch(e.clientX, e.clientY, 1); });
 
 /* ---------- the cards: all of them can always be seen: side by side on a wide screen, in rows of three on an upright one ---------- */
-const N = cards.length; let at = 1, to = 1, speed = 0, turn = 0, last = 0, drag = null, wide = 0, high = 0, grid = false;
+const N = cards.length; let at = 0, to = 0, speed = 0, turn = 0, last = 0, drag = null, wide = 0, high = 0, grid = false;
 const mod = (n, m) => ((n % m) + m) % m, now = () => mod(Math.round(to), N), near = d => mod(d + 1, N) - 1, dots = $('#dots');
 dots.innerHTML = order.map((a, i) => `<button data-i="${i}" aria-label="${APPS[a].name}"></button>`).join('');
 cards.forEach(c => { c.querySelector('.go').innerHTML = PLAY; }); $('#prev').innerHTML = $('#next').innerHTML = NEXT;
@@ -24,7 +24,7 @@ function draw() {
     const d = mod(i - at + N / 2, N) - N / 2, a = Math.abs(d), r = Math.floor(i / 3), x = grid ? i % 3 - (Math.min(3, N - r * 3) - 1) / 2 : i - (N - 1) / 2, y = grid ? (r - (Math.ceil(N / 3) - 1) / 2) * .97 * high : 0; c.style.transform = `translate3d(${(x * .97 * wide).toFixed(1)}px,${(y + Math.min(a, 1.5) * wide * .03).toFixed(1)}px,${(-Math.min(a, 1.5) * 60).toFixed(0)}px) rotateY(${(-Math.max(-1.5, Math.min(1.5, x * .6)) * 13).toFixed(2)}deg) scale(${(1 - Math.min(a, 1) * .16).toFixed(4)})`;
     c.style.zIndex = a < .5 ? 3 : 2;
   });
-  scene?.turn(Math.sin((at - 1) * Math.PI * 2 / N) * .9);
+  scene?.turn(Math.sin(at * Math.PI * 2 / N) * .9);
 }
 const mark = () => { const n = now(); cards.forEach((c, i) => { c.classList.toggle('on', i === n); c.tabIndex = i === n ? 0 : -1; }); [...dots.children].forEach((b, i) => b.classList.toggle('on', i === n)); };
 function run(t) {
@@ -67,7 +67,7 @@ async function renew(a) {
 const ready = {}; for (const a of order) ready[a] = renew(a).then(() => { ready[a] = null; });
 function open(a, from) {
   if (!me) { next = a; return ask(); } if (frame) return;
-  const A = APPS[a], r = from?.getBoundingClientRect(); me.card = a; enter(a); bell(3); lend(); next = null;
+  const A = APPS[a], r = from?.getBoundingClientRect(); enter(a); bell(3); lend(); next = null;
   if (matchMedia('(pointer:coarse)').matches) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => { });      // asked for here, so that it lasts while apps change
   box.style.setProperty('--bg', A.color); box.style.setProperty('--px', `${r ? r.left + r.width / 2 : innerWidth / 2}px`); box.style.setProperty('--py', `${r ? r.top + r.height / 2 : innerHeight / 2}px`);
   frame = document.createElement('iframe'); frame.title = A.name; frame.allow = "fullscreen 'none'"; const f = frame; f.onload = () => {
@@ -93,7 +93,7 @@ const whole = () => document.querySelectorAll('#me b,.who b').forEach(b => { b.s
 addEventListener('resize', whole); document.fonts?.addEventListener('loadingdone', () => { whole(); names(); });
 const badge = () => { const b = $('#me'); b.hidden = !me; if (me) b.innerHTML = `${face(me.pic)}<b>${esc(me.name)}</b>`; whole(); };
 $('#me').onclick = () => { wake(); bell(0); next = null; ask(); };
-const settle = k => { choose(k); badge(); if (!next && k.card) show(order.indexOf(k.card)); who.hidden = true; document.body.classList.remove('asking', 'new'); whole(); if (next) { const a = next; open(a, cards[order.indexOf(a)]); } };
+const settle = k => { choose(k); badge(); who.hidden = true; document.body.classList.remove('asking', 'new'); whole(); if (next) { const a = next; open(a, cards[order.indexOf(a)]); } };
 function ask() {
   const n = kids.length, all = n + (n < MOST); document.body.classList.add('asking'); document.body.classList.toggle('new', !n); who.hidden = false;
   who.innerHTML = `<h1>${n ? 'Who is playing?' : 'Hello!'}</h1><div class="list ${all > 4 ? 'many' : ''} ${n ? '' : 'first'}" style="--n:${all > 5 ? Math.ceil(all / 2) : all}">${kids.map((k, i) => `<button class="who ${k === me ? 'last' : ''}" data-i="${i}"><span>${face(k.pic)}</span><b>${esc(k.name)}</b></button>`).join('')}${n < MOST ? `<button class="who plus" lang="ko" aria-label="${n ? '새 아이디 만들기. 1.5초 동안 누르세요' : '아이디 만들기'}"><span class="hold">${PLUS}</span><b>${n ? '새 아이디' : '아이디 만들기'}</b>${n ? '<small>꾹 누르기</small>' : ''}</button>` : ''}</div>`;
@@ -142,7 +142,7 @@ holdButton($('#gear'), () => { hint.classList.remove('on'); sure = null; next = 
 for (const t of ['contextmenu', 'gesturestart', 'dragstart']) document.addEventListener(t, e => e.preventDefault());
 
 /* ---------- start ---------- */
-load(); const wish = [location.hash.slice(1), kids.some(k => k.app.forest !== undefined) ? '' : 'forest', me?.card].map(a => order.indexOf(a)).find(i => i >= 0) ?? 1; at = to = wish; if (location.hash || history.state) history.replaceState(null, '', location.pathname);      // the card of the address, the newest app until somebody has opened it once, or the app this child played last
+load(); const wish = order.indexOf(location.hash.slice(1)); if (wish > 0) at = to = wish; if (location.hash || history.state) history.replaceState(null, '', location.pathname);      // the first card, unless the address names another
 badge(); mark(); size(); films(true); if (!me) ask();
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   const w = navigator.serviceWorker; if (w.controller) w.addEventListener('controllerchange', () => { stale = true; fresh(); });      // a newer market has been kept: show it now, not only the next time

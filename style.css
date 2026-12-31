@@ -37,10 +37,11 @@ body.asking #cards{opacity:0;transform:translateY(8vh);visibility:hidden;transit
 @media(max-aspect-ratio:1/1){.arrow{display:none}}
 
 /* who made it */
-#by{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:18px;z-index:5;pointer-events:none;padding:.42em .85em .46em;border-radius:99px;font-size:clamp(15px,2.7vmin,25px);line-height:1;white-space:nowrap;background:linear-gradient(#c81f2c,#8d0f1c);box-shadow:0 0 0 2px #ffcf57,0 5px 0 1px #6d0a15,0 0 22px rgba(255,196,80,.55)}
+#by{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:18px;z-index:5;pointer-events:none;padding:.42em .85em .46em;border-radius:99px;font-size:clamp(14px,2.15vmin,25px);line-height:1;white-space:nowrap;background:linear-gradient(#c81f2c,#8d0f1c);box-shadow:0 0 0 2px #ffcf57,0 5px 0 1px #6d0a15,0 0 22px rgba(255,196,80,.55)}
 #by span{display:block;padding:.06em 0;background:linear-gradient(100deg,#ffd25a 0 38%,#fffdf0 50%,#ffd25a 62% 100%) 100% 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gleam 3.4s linear infinite}
 #by b{font-weight:400;font-size:1.28em}#by i{position:absolute;width:1.15em;height:1.15em;margin:-.575em;background:#fff6cf;clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);transform:scale(0);animation:twinkle 2.6s ease-in-out infinite}
 #by i:nth-of-type(1){left:7%;top:8%}#by i:nth-of-type(2){left:47%;top:92%;animation-delay:.9s}#by i:nth-of-type(3){left:72%;top:10%;animation-delay:1.7s}#by i:nth-of-type(4){left:95%;top:62%;animation-delay:.45s}
+@media(max-aspect-ratio:3/2){#by{font-size:clamp(13px,1.85vmin,25px);bottom:10px}}
 @media(max-aspect-ratio:1/1){#by{font-size:clamp(12px,min(3.9vw,1.95vh),25px);bottom:max(10px,1.4vh)}}
 @keyframes gleam{0%,25%{background-position:100% 0}85%,to{background-position:0 0}}@keyframes twinkle{0%,55%,to{transform:scale(0)}75%{transform:rotate(45deg) scale(1.1)}}
 @media(prefers-reduced-motion:reduce){#by span,#by i{animation:none}}

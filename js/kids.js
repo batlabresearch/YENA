@@ -17,7 +17,7 @@ export const clean = t => t.replace(/\s+/g, ' ').trim();
 const same = (a, b) => clean(a).toLowerCase() === clean(b).toLowerCase(), code = () => '.' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
 const playersOf = a => { const l = read(APPS[a].list); return { list: (Array.isArray(l?.list) ? l.list : []).filter(p => typeof p?.k === 'string' && typeof p.name === 'string'), last: l?.last ?? '' }; };
 
-/** {id, name, pic, age: 1 = three years ... 5 = seven, 0 = different from game to game, app: {dino: k, ...}, card: the app that was played last} */
+/** {id, name, pic, age: 1 = three years ... 5 = seven, 0 = different from game to game, app: {dino: k, ...}} */
 export let kids = [], me = null;
 const keep = () => write(KEY, { v: 1, list: kids, last: me?.id ?? '' });
 

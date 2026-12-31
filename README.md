@@ -16,11 +16,11 @@
 
 | 앱 | 주소 | 저장소 |
 |---|---|---|
+| Forest Town | https://batlabresearch.github.io/forest/ | [forest](https://github.com/batlabresearch/forest) |
 | Dino Park | https://batlabresearch.github.io/Dino/ | [Dino](https://github.com/batlabresearch/Dino) |
 | Planet Helper | https://batlabresearch.github.io/planet-helper/ | [planet-helper](https://github.com/batlabresearch/planet-helper) |
 | Rainbow World | https://batlabresearch.github.io/rainbow/ | [rainbow](https://github.com/batlabresearch/rainbow) |
 | Ocean World | https://batlabresearch.github.io/ocean/ | [ocean](https://github.com/batlabresearch/ocean) |
-| Forest Town | https://batlabresearch.github.io/forest/ | [forest](https://github.com/batlabresearch/forest) |
 
 ## 태블릿에 설치하기
 
